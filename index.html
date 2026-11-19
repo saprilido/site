@@ -103,9 +103,16 @@ src="https://www.facebook.com/tr?id=964707533016980&ev=PageView&noscript=1"
 .ig-visual figure{margin:0;aspect-ratio:auto;width:auto;border-radius:24px;overflow:hidden;background:linear-gradient(135deg,var(--ph-a),var(--ph-b));
   border:5px solid var(--tile-border);box-shadow:var(--shadow)}
 .ig-visual figure img{width:100%;height:auto;object-fit:cover}
-.ig-visual figure.ig-a{grid-column:1;grid-row:2;width:92%;justify-self:end;margin-right:-4%;transform:rotate(-3deg) translateY(4px);z-index:2}
-.ig-visual figure.ig-b{grid-column:2;grid-row:2;width:92%;justify-self:start;margin-left:-4%;transform:rotate(3deg) translateY(-2px);z-index:1}
+.ig-visual figure.ig-a{grid-column:1;grid-row:2;width:78%;align-self:center;justify-self:end;margin-right:-4%;transform:rotate(-3deg) translateY(4px);z-index:2}
+.ig-visual figure.ig-b{grid-column:2;grid-row:2;width:98%;justify-self:start;margin-left:-4%;transform:rotate(3deg) translateY(-2px);z-index:1}
 .ig-visual figure.ig-c{grid-column:1/-1;grid-row:1;width:84%;margin-bottom:-52px;border-radius:20px;transform:rotate(-1.5deg);z-index:3}
+/* Gerak melayang halus (memakai properti translate, jadi rotasi tetap utuh) */
+.ig-visual figure{animation:igf var(--t,7s) ease-in-out var(--dl,0s) infinite alternate}
+.ig-visual figure.ig-a{--t:7.5s;--dl:-1s;--fx:-5px;--fy:-9px}
+.ig-visual figure.ig-b{--t:8.5s;--dl:-4s;--fx:6px;--fy:8px}
+.ig-visual figure.ig-c{--t:6.5s;--dl:-2.5s;--fx:7px;--fy:-6px}
+@keyframes igf{from{translate:0 0}to{translate:var(--fx,4px) var(--fy,-6px)}}
+@media (prefers-reduced-motion:reduce){.ig-visual figure{animation:none}}
 @media (max-width:860px){
   .ig{grid-template-columns:1fr;grid-template-areas:"text" "visual" "cta";row-gap:22px}
   .ig-text,.ig-cta{align-self:auto}
