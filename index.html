@@ -78,10 +78,11 @@ src="https://www.facebook.com/tr?id=964707533016980&ev=PageView&noscript=1"
 @media (prefers-reduced-motion:reduce){.pill{animation:none}}
 
 /* Kotak statistik: kotak pertama lebih lebar untuk hitung mundur pengalaman + jam */
-.stats{grid-template-columns:1.75fr 1fr 1.2fr 1fr}
-.stat b.counter{align-items:baseline;gap:0;font-size:clamp(1.5rem,2.7vw,2.15rem);white-space:nowrap}
+.stats{grid-template-columns:2.7fr 1fr 1.25fr 1fr}
+.stat b.counter{align-items:baseline;flex-wrap:wrap;gap:0 .45em;font-size:clamp(2.05rem,4.5vw,3.3rem);letter-spacing:-.04em}
+.stat b.counter .c-main{white-space:nowrap}
 .stat b.counter .c-main{font-size:inherit;color:inherit;line-height:inherit;letter-spacing:inherit}
-.stat b.counter .c-time{font-family:var(--font-body);font-size:.5em;font-weight:700;letter-spacing:0;margin-left:.6em;font-variant-numeric:tabular-nums}
+.stat b.counter .c-time{font-family:var(--font-body);font-size:.5em;font-weight:700;letter-spacing:0;margin-left:0;white-space:nowrap;font-variant-numeric:tabular-nums}
 @media (max-width:860px){
   .stats{grid-template-columns:1fr 1fr}
   .stat:first-child{grid-column:1/-1}
@@ -89,6 +90,28 @@ src="https://www.facebook.com/tr?id=964707533016980&ev=PageView&noscript=1"
   .stat:nth-child(3){border-left:1px solid var(--line);border-top:1px solid var(--line)}
   .stat:nth-child(4){grid-column:1/-1;border-left:0;border-top:1px solid var(--line)}
 }
+
+/* Instagram: tiga gambar menumpuk dinamis, feed lebih besar, tombol di bawah tumpukan pada layar sempit */
+.ig{grid-template-columns:1fr 1.15fr;grid-template-areas:"text visual" "cta visual";align-items:center;row-gap:26px}
+.ig-text{grid-area:text;align-self:end}
+.ig-cta{grid-area:cta;align-self:start}
+.ig h2{margin-top:0}
+.ig-visual{
+  grid-area:visual;position:relative;display:grid;grid-template-columns:1fr 1fr;justify-items:center;align-items:start;gap:0;
+  padding-bottom:4%;
+}
+.ig-visual figure{margin:0;aspect-ratio:auto;width:auto;border-radius:24px;overflow:hidden;background:linear-gradient(135deg,var(--ph-a),var(--ph-b));
+  border:5px solid var(--tile-border);box-shadow:var(--shadow)}
+.ig-visual figure img{width:100%;height:auto;object-fit:cover}
+.ig-visual figure.ig-a{grid-column:1;grid-row:2;width:92%;justify-self:end;margin-right:-4%;transform:rotate(-3deg) translateY(4px);z-index:2}
+.ig-visual figure.ig-b{grid-column:2;grid-row:2;width:92%;justify-self:start;margin-left:-4%;transform:rotate(3deg) translateY(-2px);z-index:1}
+.ig-visual figure.ig-c{grid-column:1/-1;grid-row:1;width:84%;margin-bottom:-52px;border-radius:20px;transform:rotate(-1.5deg);z-index:3}
+@media (max-width:860px){
+  .ig{grid-template-columns:1fr;grid-template-areas:"text" "visual" "cta";row-gap:22px}
+  .ig-text,.ig-cta{align-self:auto}
+  .ig-visual{max-width:520px;width:100%;margin-inline:auto}
+}
+@media (max-width:640px){.ig-cta .btn{width:100%}}
 </style>
 </head>
 <body>
@@ -134,17 +157,16 @@ src="https://www.facebook.com/tr?id=964707533016980&ev=PageView&noscript=1"
 <section class="section">
 <div class="container">
 <div class="ig glass reveal">
-<div>
-<span class="eyebrow glass">Instagram</span>
+<div class="ig-text">
 <h2>@apink.ok</h2>
 <p data-t="ig.p">Ikuti karya dan kabar terbaru saya di Instagram.</p>
-<span class="count" data-t="ig.count">9,6 rb pengikut</span>
-<div><a class="btn btn-primary" href="https://www.instagram.com/apink.ok" target="_blank" rel="noopener"><span data-t="ig.btn">Ikuti @apink.ok</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></div>
 </div>
 <div class="ig-visual">
-<figure><img src="https://ik.imagekit.io/aify/portfolio/IG_apink_profile.webp" alt="Tampilan profil Instagram @apink.ok" data-ta="alt:alt.igprofile" data-h="@apink.ok" loading="lazy" decoding="async"></figure>
-<figure><img src="https://ik.imagekit.io/aify/portfolio/IG_apink_feed.webp" alt="Contoh postingan feed @apink.ok" data-ta="alt:alt.igfeed" data-h="@apink.ok" loading="lazy" decoding="async"></figure>
+<figure class="ig-a"><img src="https://ik.imagekit.io/aify/portfolio/IG_apink_profile.webp" alt="Tampilan profil Instagram @apink.ok" data-ta="alt:alt.igprofile" data-h="@apink.ok" loading="lazy" decoding="async"></figure>
+<figure class="ig-b"><img src="https://ik.imagekit.io/aify/portfolio/IG_apink_feed.webp" alt="Contoh postingan feed @apink.ok" data-ta="alt:alt.igfeed" data-h="@apink.ok" loading="lazy" decoding="async"></figure>
+<figure class="ig-c"><img src="https://ik.imagekit.io/aify/portfolio/ig-profil.jpg" alt="Instagram @apink.ok" loading="lazy" decoding="async"></figure>
 </div>
+<div class="ig-cta"><a class="btn btn-primary" href="https://www.instagram.com/apink.ok" target="_blank" rel="noopener"><span data-t="ig.btn">Ikuti @apink.ok</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></div>
 </div>
 </div>
 </section>
@@ -152,7 +174,7 @@ src="https://www.facebook.com/tr?id=964707533016980&ev=PageView&noscript=1"
 <section class="section brands">
 <div class="container">
 <p class="reveal" data-t="brands.title">Pernah berkarya bersama</p>
-<ul class="chip-row reveal"><li class="glass">Paxel</li><li class="glass">Infinix</li><li class="glass">JNE</li><li class="glass">Kompas Gramedia</li><li class="glass">Seputar Indonesia</li><li class="glass">YMD.IDN</li><li class="glass">Adeva</li><li class="glass">Lenka</li></ul>
+<ul class="chip-row reveal"><li class="glass">Paxel</li><li class="glass">Infinix</li><li class="glass">JNE</li><li class="glass">Kompas Gramedia</li><li class="glass">Seputar Indonesia</li><li class="glass">YMD.IDN</li><li class="glass">Adeva</li><li class="glass">Lenka</li><li class="glass">Kangaroo</li><li class="glass">Skynindo</li><li class="glass">JJ Comm.</li><li class="glass">Danapaint</li><li class="glass">D'Cost</li></ul>
 </div>
 </section>
 <section class="section" id="contact">
