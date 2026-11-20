@@ -8,6 +8,97 @@
   var foot = document.querySelector("footer.foot");
   if (foot) foot.innerHTML = '<b>apink<span>.</span></b><p data-t="foot.copy">© 2026. Semua hak cipta dilindungi.</p>';
 
+  /* ---------- Menu: ikon kecil (mobile) + penanda geser ala liquid glass iOS ---------- */
+  var menuEl = document.querySelector(".menu"), glider = null, menuLinks = [], gCur = null, menuReady = false, origActive = -1;
+  var reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var ICONS = {
+    home: '<path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-6h-6v6H5a1 1 0 0 1-1-1z"/>',
+    work: '<rect x="3" y="7" width="18" height="13" rx="3"/><path d="M9 7V5.5A1.5 1.5 0 0 1 10.5 4h3A1.5 1.5 0 0 1 15 5.5V7M3 13h18"/>',
+    services: '<path d="M11 3l1.9 5.1L18 10l-5.1 1.9L11 17l-1.9-5.1L4 10l5.1-1.9z"/><path d="M18.5 15l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z"/>',
+    about: '<circle cx="12" cy="8" r="4"/><path d="M4 20c0-3.6 3.6-6 8-6s8 2.4 8 6"/>',
+    dot: '<circle cx="12" cy="12" r="4"/>'
+  };
+  function iconKey(a) {
+    var s = ((a.getAttribute("data-t") || "") + " " + (a.getAttribute("href") || "")).toLowerCase();
+    if (/work|karya/.test(s)) return "work";
+    if (/service|layanan/.test(s)) return "services";
+    if (/about|tentang/.test(s)) return "about";
+    if (/home|index|beranda/.test(s) || /^\s*(\.?\/?)?\s*$/.test(a.getAttribute("href") || "")) return "home";
+    return "dot";
+  }
+  if (menuEl) {
+    menuLinks = [].slice.call(menuEl.querySelectorAll("a"));
+    menuLinks.forEach(function (a) {
+      var key = a.getAttribute("data-t"), ic = iconKey(a);
+      var span = document.createElement("span");
+      span.className = "lbl";
+      if (key) { span.setAttribute("data-t", key); a.removeAttribute("data-t"); }
+      span.innerHTML = a.innerHTML;
+      a.innerHTML = '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false">' + ICONS[ic] + '</svg>';
+      a.appendChild(span);
+    });
+    glider = document.createElement("span");
+    glider.className = "menu-glider";
+    glider.setAttribute("aria-hidden", "true");
+    menuEl.insertBefore(glider, menuEl.firstChild);
+    origActive = menuLinks.indexOf(menuEl.querySelector('a[aria-current="page"]'));
+  }
+  function activeLink() { return menuEl && menuEl.querySelector('a[aria-current="page"]'); }
+  function gBox(a) {
+    if (window.matchMedia("(min-width:761px)").matches) {
+      return { x: a.offsetLeft + a.offsetWidth / 2 - 3, y: a.offsetTop + a.offsetHeight - 9, w: 6, h: 6 };
+    }
+    return { x: a.offsetLeft, y: a.offsetTop, w: a.offsetWidth, h: a.offsetHeight };
+  }
+  /* Pindah ke kotak baru; saat animasi, kapsul memanjang lalu mengerut (efek cairan) */
+  function gMove(b, animate) {
+    var from = gCur;
+    glider.style.top = b.y + "px";
+    glider.style.height = b.h + "px";
+    glider.style.width = b.w + "px";
+    glider.style.transform = "translateX(" + b.x + "px)";
+    gCur = b;
+    glider.classList.add("on");
+    if (!animate || !from || reduceMotion || !glider.animate || (from.x === b.x && from.w === b.w)) return;
+    var l = Math.min(from.x, b.x), r = Math.max(from.x + from.w, b.x + b.w);
+    glider.animate([
+      { transform: "translateX(" + from.x + "px) scale(1,1)", width: from.w + "px" },
+      { offset: 0.4, transform: "translateX(" + l + "px) scale(1,.9)", width: (r - l) + "px" },
+      { transform: "translateX(" + b.x + "px) scale(1,1)", width: b.w + "px" }
+    ], { duration: 640, easing: "cubic-bezier(.3,.8,.3,1)" });
+  }
+  function menuSync() {
+    if (!glider || !menuReady) return;
+    var a = activeLink();
+    if (a) gMove(gBox(a), false); else glider.classList.remove("on");
+  }
+  function setCurrent(i) {
+    menuLinks.forEach(function (l, k) {
+      if (k === i) l.setAttribute("aria-current", "page"); else l.removeAttribute("aria-current");
+    });
+  }
+  if (menuEl) {
+    menuLinks.forEach(function (a) {
+      a.addEventListener("click", function (e) {
+        if (e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+        if (a.target && a.target !== "_self") return;
+        var href = a.getAttribute("href");
+        if (!href || href.charAt(0) === "#" || a.origin !== location.origin) return;
+        if (a.getAttribute("aria-current") === "page" || reduceMotion) return;
+        e.preventDefault();
+        setCurrent(menuLinks.indexOf(a));
+        gMove(gBox(a), true);
+        setTimeout(function () { location.href = a.href; }, 380);
+      });
+    });
+    window.addEventListener("resize", menuSync);
+    window.addEventListener("load", menuSync);
+    window.addEventListener("pageshow", function (e) {
+      if (e.persisted && origActive > -1) { setCurrent(origActive); menuSync(); }
+    });
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(menuSync);
+  }
+
   /* ---------- Bahasa ---------- */
   var textEls = [].slice.call(document.querySelectorAll("[data-t]"));
   var attrEls = [].slice.call(document.querySelectorAll("[data-ta]"));
@@ -54,12 +145,15 @@
       b.setAttribute("aria-pressed", b.getAttribute("data-set") === (en ? "en" : "id") ? "true" : "false");
     });
     root.classList.add("i18n-ready");
+    menuSync();
   }
 
   function save(lang) { try { localStorage.setItem("apink-lang", lang); } catch (e) {} }
 
   var start = root.getAttribute("data-lang") === "en" ? "en" : "id";
   apply(start);
+  menuReady = true;
+  menuSync();
 
   [].forEach.call(document.querySelectorAll(".lang button"), function (b) {
     b.addEventListener("click", function () {
