@@ -122,7 +122,10 @@ html[data-theme="dark"] .topbar::before{background:linear-gradient(180deg,rgba(2
   font-family:var(--font-display);font-weight:800;font-size:clamp(1.8rem,2.6vw,2.2rem);letter-spacing:-.05em;text-decoration:none;
 }
 .brand span{color:var(--pink-text)}
-.menu{display:flex;gap:2px;padding:4px;border-radius:999px}
+.menu{display:flex;gap:2px;padding:4px;border-radius:999px;background:rgba(255,255,255,.80);
+-webkit-backdrop-filter:blur(6px) saturate(150%);
+backdrop-filter:blur(6px) saturate(150%);
+}
 .menu a{
   display:inline-flex;align-items:center;min-height:44px;padding:0 20px;border-radius:999px;
   font-weight:600;font-size:.97rem;text-decoration:none;color:var(--muted);
