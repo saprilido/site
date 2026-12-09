@@ -255,4 +255,18 @@
       if (e.target === box || (e.target.closest && e.target.closest("#lightbox button"))) box.close();
     });
   }
+  /* ---------- Bar pill (halaman Karya): tepi memudar bila masih bisa digeser ---------- */
+  [].forEach.call(document.querySelectorAll(".chips"), function (c) {
+    function upd() {
+      var max = c.scrollWidth - c.clientWidth;
+      c.classList.toggle("more-r", max > 2 && c.scrollLeft < max - 2);
+      c.classList.toggle("more-l", max > 2 && c.scrollLeft > 2);
+    }
+    c.addEventListener("scroll", upd, { passive: true });
+    window.addEventListener("resize", upd);
+    window.addEventListener("load", upd);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(upd);
+    if (window.MutationObserver) new MutationObserver(upd).observe(root, { attributes: true, attributeFilter: ["lang"] });
+    upd();
+  });
 })();

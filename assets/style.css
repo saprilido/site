@@ -512,3 +512,12 @@ html[data-lang="en"]:not(.i18n-ready) body{opacity:0;animation:show 0s 1.2s forw
   *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
   html.js .reveal{opacity:1;transform:none}
 }
+
+/* Pill filter halaman Karya: satu baris di HP, tepi memudar bila masih ada pill tersembunyi (diatur app.js) */
+@media (max-width:640px){
+  .chips{display:flex;width:100%;gap:0;padding:3px}
+  .chips a{flex:1 0 auto;justify-content:center;padding:0 9px;font-size:.82rem}
+}
+.chips.more-r{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 34px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 34px),transparent)}
+.chips.more-l{-webkit-mask-image:linear-gradient(270deg,#000 calc(100% - 34px),transparent);mask-image:linear-gradient(270deg,#000 calc(100% - 34px),transparent)}
+.chips.more-l.more-r{-webkit-mask-image:linear-gradient(90deg,transparent,#000 34px,#000 calc(100% - 34px),transparent);mask-image:linear-gradient(90deg,transparent,#000 34px,#000 calc(100% - 34px),transparent)}
