@@ -1,0 +1,222 @@
+/* apink. Kalkulator Performa Iklan. Semua angka adalah perkiraan; ubah di blok P, IND, CLOSE. */
+(function () {
+  "use strict";
+  var WA = "6281908775817", MIN_DAILY = 18500;
+
+  /* Platform. cpm/cpc dalam Rp. Meta CPM: Rp15rb-40rb (Arfadia, mengutip MixistDigital 2025, estimasi).
+     Sisanya asumsi apink, bukan data publik. k = terburuk, t = tengah, o = terbaik. */
+  var P = {
+    meta:   { cost: "cpm", c: { k: 40000, t: 25000, o: 15000 }, ctr: { k: .006, t: .010, o: .014 }, chat: { k: .25, t: .35, o: .45 } },
+    tiktok: { cost: "cpm", c: { k: 30000, t: 18000, o: 10000 }, ctr: { k: .005, t: .008, o: .012 }, chat: { k: .20, t: .30, o: .40 } },
+    google: { cost: "cpc", c: { k: 6000, t: 3500, o: 1800 },   ctr: { k: .03, t: .05, o: .07 },     chat: { k: .15, t: .25, o: .35 } }
+  };
+  var LEAD = { k: .01, t: .03, o: .06 };          /* halaman web jadi lead, rentang 1-8% */
+  var FREQ = { k: 2.5, t: 2.0, o: 1.5 };
+  var IND = { fnb: .9, fashion: 1, beauty: 1.15, gadget: 1.1, edu: 1.1, service: 1.3, property: 1.6, other: 1 };
+  /* Rata-rata konversi di backend (asumsi apink): chat jadi beli, klik jadi beli */
+  var CLOSE = { fnb: .25, fashion: .15, beauty: .15, gadget: .08, edu: .10, service: .08, property: .02, other: .10 };
+  var CLICKBUY = { fnb: .03, fashion: .02, beauty: .02, gadget: .015, edu: .01, service: .01, property: .003, other: .015 };
+
+  var S = {
+    id: {
+      budgetHint: "Sekitar {t} selama {d} hari.", minErr: "Budget minimal Rp18.500 per hari.", small: " Di bawah Rp20.000 per hari biasanya terlalu kecil untuk membaca hasil.",
+      days: "{n} hari",
+      ind: { fnb: "Makanan dan minuman", fashion: "Fashion dan aksesori", beauty: "Kecantikan dan kesehatan", gadget: "Elektronik dan gadget", edu: "Kelas, kursus, edukasi", service: "Jasa dan B2B", property: "Properti", other: "Lainnya" },
+      dest: { wa: "WhatsApp", shopee: "Shopee", gofood: "GoFood", web: "Website", store: "Toko fisik" },
+      obj: { awareness: "Awareness (dikenal)", traffic: "Traffic (klik ke link)", leads: "Leads (chat atau formulir)", sales: "Sales (pembelian)" },
+      w_track: "Pembelian di {d} tidak bisa dilacak oleh iklan, jadi iklan dioptimasi ke klik. Hitungan memakai klik.",
+      w_sales: "Objective Sales butuh data pembelian di website. Hitungan memakai klik.",
+      w_aware: "Awareness diukur dari tayangan dan jangkauan, bukan chat atau pembelian.",
+      w_store: "Kunjungan langsung ke toko tidak bisa dilacak. Hitungan memakai chat atau telepon dari iklan.",
+      w_google: "Google Ads menjangkau orang yang sedang mencari, jadi tidak ada objective Awareness.",
+      minBudget: "Isi budget minimal Rp18.500 per hari untuk melihat perkiraan.",
+      imp: "Tayangan", impS: "kali iklan muncul", clk: "Klik", clkS: "klik ke link", reach: "Jangkauan", reachS: "orang berbeda",
+      resOf: "Hasil: {u}", inDays: "dalam {d} hari", cost: "Biaya per {u}", costS: "terbaik sampai terburuk", cost1k: "Biaya per 1.000 jangkauan",
+      u: { reach: "jangkauan", click: "klik", chat: "chat", store: "chat atau telepon", lead: "lead" },
+      to: " sampai ",
+      buyers: "Pembeli", buyersS: "perkiraan dari hasil di atas", rev: "Omzet", revS: "bukan untung", roas: "Omzet per Rp1 iklan", roasS: "belum termasuk biaya jasa",
+      profit: "Untung per 1 penjualan", profitS: "harga jual x untung kotor", cpb: "Biaya iklan per 1 pembeli", cpbS: "terbaik sampai terburuk",
+      v_ok: "Aman. Iklan ini kemungkinan besar balik modal.", v_ok_t: "Dalam semua skenario, biaya iklan untuk dapat 1 pembeli ({c}) masih lebih kecil dari untung per penjualan ({p}).",
+      v_mid: "Kemungkinan untung, tapi jangan asal tambah budget.", v_mid_t: "Kalau hasilnya rata-rata, iklan ini untung (biaya per pembeli sekitar {c}, untung per penjualan {p}). Kalau hasilnya jelek, bisa rugi. Coba dengan budget kecil dulu.",
+      v_risk: "Berisiko. Baru untung kalau semuanya berjalan sangat baik.", v_risk_t: "Untung per penjualan hanya {p}, sedangkan biaya iklan per pembeli biasanya {c}. Perbaiki penawaran, harga, atau materi iklan sebelum menambah budget.",
+      v_bad: "Belum layak. Hitungannya belum balik modal.", v_bad_t: "Bahkan di kondisi terbaik, biaya iklan untuk dapat 1 pembeli ({c}) lebih besar dari untung per penjualan ({p}). Naikkan untung per penjualan atau cari cara lain dulu.",
+      lblBar: "Biaya iklan per pembeli", lgR: "Rentang biaya per pembeli", lgM: "Skenario tengah", lgB: "Untung per penjualan",
+      bepWord: "Batas BEP",
+      noBep: "Isi harga jual dan untung kotor untuk melihat apakah iklan ini balik modal.",
+      cta: "Minta audit akun lewat WhatsApp",
+      wa: "Halo apink, saya sudah coba kalkulator performa iklan. Platform: {pl}. Industri: {i}. Budget {b} per hari selama {d} hari. Tujuan: {de}. Objective: {o}.{r}{h} Mohon bantu audit akun saya.",
+      waR: " Perkiraan {u}: {x}.", waH: " Akun saya: {h}.",
+      srcT: "Dari mana angka ini?",
+      s1: "Biaya tayang Meta di Indonesia memakai rentang Rp15.000 sampai Rp40.000 per 1.000 tayangan, dari ringkasan <a href=\"https://www.arfadia.com/resources/digital-marketing-benchmark-indonesia-2026\" rel=\"noopener\" target=\"_blank\">Arfadia</a> yang mengutip MixistDigital 2025 (berlabel estimasi di sumbernya). Konversi halaman web ke lead memakai rentang 1 sampai 8 persen dari sumber yang sama.",
+      s2: "Angka TikTok Ads dan Google Ads, CTR, klik jadi chat, penyesuaian industri, dan rata-rata konversi menjadi pembeli adalah asumsi apink dari pengalaman mengelola iklan UMKM, bukan data publik.",
+      s3: "Data benchmark publik Indonesia per industri masih terbatas, karena itu hasil ditampilkan sebagai rentang, bukan satu angka.",
+      th: ["Skenario", "Biaya", "CTR", "Klik jadi chat"], sc: ["Terburuk", "Tengah", "Terbaik"], cpm: "CPM", cpc: "CPC"
+    },
+    en: {
+      budgetHint: "About {t} over {d} days.", minErr: "Minimum budget is Rp18,500 per day.", small: " Below Rp20,000 per day is usually too small to read results.",
+      days: "{n} days",
+      ind: { fnb: "Food and beverage", fashion: "Fashion and accessories", beauty: "Beauty and health", gadget: "Electronics and gadgets", edu: "Classes, courses, education", service: "Services and B2B", property: "Property", other: "Other" },
+      dest: { wa: "WhatsApp", shopee: "Shopee", gofood: "GoFood", web: "Website", store: "Physical store" },
+      obj: { awareness: "Awareness", traffic: "Traffic (link clicks)", leads: "Leads (chats or forms)", sales: "Sales (purchases)" },
+      w_track: "Purchases on {d} cannot be tracked by ads, so ads are optimized for clicks. Calculation uses clicks.",
+      w_sales: "The Sales objective needs purchase data on a website. Calculation uses clicks.",
+      w_aware: "Awareness is measured by impressions and reach, not chats or purchases.",
+      w_store: "Walk-in store visits cannot be tracked. Calculation uses chats or calls from the ad.",
+      w_google: "Google Ads reaches people who are already searching, so there is no Awareness objective.",
+      minBudget: "Enter at least Rp18,500 per day to see an estimate.",
+      imp: "Impressions", impS: "times the ad is shown", clk: "Clicks", clkS: "clicks to the link", reach: "Reach", reachS: "unique people",
+      resOf: "Result: {u}", inDays: "in {d} days", cost: "Cost per {u}", costS: "best to worst", cost1k: "Cost per 1,000 reach",
+      u: { reach: "reach", click: "click", chat: "chat", store: "chat or call", lead: "lead" },
+      to: " to ",
+      buyers: "Buyers", buyersS: "estimated from the result above", rev: "Revenue", revS: "not profit", roas: "Revenue per Rp1 of ads", roasS: "service fee not included",
+      profit: "Profit per sale", profitS: "price x gross margin", cpb: "Ad cost per buyer", cpbS: "best to worst",
+      v_ok: "Safe. This ad will most likely pay for itself.", v_ok_t: "In every scenario, the ad cost to get 1 buyer ({c}) is below the profit per sale ({p}).",
+      v_mid: "Likely profitable, but do not raise the budget blindly.", v_mid_t: "With average results this ad is profitable (cost per buyer about {c}, profit per sale {p}). With poor results it can lose money. Start with a small budget.",
+      v_risk: "Risky. Only profitable if everything goes very well.", v_risk_t: "Profit per sale is only {p}, while ad cost per buyer is usually {c}. Improve the offer, price, or creative before adding budget.",
+      v_bad: "Not viable yet. The numbers do not break even.", v_bad_t: "Even in the best case, the ad cost to get 1 buyer ({c}) is higher than the profit per sale ({p}). Raise profit per sale or look for another channel first.",
+      lblBar: "Ad cost per buyer", lgR: "Cost per buyer range", lgM: "Middle scenario", lgB: "Profit per sale",
+      bepWord: "BEP limit",
+      noBep: "Enter price and gross margin to see whether this ad breaks even.",
+      cta: "Ask for an account audit on WhatsApp",
+      wa: "Hi apink, I tried the ad performance calculator. Platform: {pl}. Industry: {i}. Budget {b} per day for {d} days. Goal: {de}. Objective: {o}.{r}{h} Please help audit my account.",
+      waR: " Estimated {u}: {x}.", waH: " My account: {h}.",
+      srcT: "Where do these numbers come from?",
+      s1: "Meta cost per 1,000 impressions in Indonesia uses a range of Rp15,000 to Rp40,000, from a summary by <a href=\"https://www.arfadia.com/resources/digital-marketing-benchmark-indonesia-2026\" rel=\"noopener\" target=\"_blank\">Arfadia</a> citing MixistDigital 2025 (labeled as estimates at the source). Website to lead conversion uses a 1 to 8 percent range from the same source.",
+      s2: "TikTok Ads and Google Ads figures, CTR, click to chat rate, industry adjustments, and average buyer conversion are apink assumptions from managing SME ads, not public data.",
+      s3: "Public Indonesian benchmarks per industry are still limited, so results are shown as ranges, not a single number.",
+      th: ["Scenario", "Cost", "CTR", "Click to chat"], sc: ["Worst", "Middle", "Best"], cpm: "CPM", cpc: "CPC"
+    },
+    st: {
+      id: { nav: "", h1: "", plan: "Rencana iklan", platform: "Platform iklan", budget: "Budget per hari (Rp)", days: "Durasi", ind: "Industri", dest: "Tujuan: pembeli diarahkan ke", obj: "Objective campaign", bep: "Uji BEP (Break Even Point)", bephint: "BEP adalah titik saat biaya iklan sama dengan untung penjualan. Di bawah itu untung, di atas itu rugi.", price: "Harga jual rata-rata (Rp)", margin: "Untung kotor (%)", handle: "Akun IG atau TikTok (opsional)", est: "Perkiraan hasil", disc: "Perkiraan ini bukan data akun kamu. Hasil nyata bergantung materi iklan, penawaran, dan kondisi pasar.", lead: "Sebelum berinvestasi lewat iklan, cari tahu dulu perkiraan hasil yang bisa kamu dapat." },
+      en: { plan: "Ad plan", platform: "Ad platform", budget: "Daily budget (Rp)", days: "Duration", ind: "Industry", dest: "Goal: send buyers to", obj: "Campaign objective", bep: "BEP test (Break Even Point)", bephint: "BEP is the point where ad cost equals sales profit. Below it you profit, above it you lose.", price: "Average selling price (Rp)", margin: "Gross margin (%)", handle: "IG or TikTok account (optional)", est: "Estimated results", disc: "This is an estimate, not data from your account. Real results depend on creative, offer, and market conditions.", lead: "Before investing in ads, find out roughly what results you can expect." }
+    }
+  };
+  var H1 = { id: "Kalkulator <span class=\"grad\">Performa Iklan</span>", en: "Ad Performance <span class=\"grad\">Calculator</span>" };
+
+  var root = document.documentElement;
+  function lang() { return root.getAttribute("data-lang") === "en" ? "en" : "id"; }
+  function T() { return S[lang()]; }
+  var $ = function (i) { return document.getElementById(i); };
+  function fmt(s, o) { return s.replace(/\{(\w+)\}/g, function (m, k) { return o[k] != null ? o[k] : m; }); }
+  function num(v) { var n = parseInt(String(v || "").replace(/\D/g, ""), 10); return isNaN(n) ? 0 : n; }
+  function loc() { return lang() === "en" ? "en-US" : "id-ID"; }
+  function rp(n) { return "Rp" + Math.round(n).toLocaleString(loc()); }
+  function sig(n) { if (n <= 0) return 0; var m = Math.pow(10, Math.max(0, Math.floor(Math.log10(n)) - 1)); return Math.round(n / m) * m; }
+  function cnt(n) { n = sig(n); if (n >= 1e6) { var d = lang() === "en" ? "." : ","; var s = (n / 1e6).toFixed(1).replace(/\.0$/, "").replace(".", d); return s + (lang() === "en" ? "M" : " jt"); } return n.toLocaleString(loc()); }
+  function rps(n) { return rp(sig(n)); }
+  function rng(a, b, f) { var x = f(a), y = f(b); return x === y ? x : x + T().to + y; }
+  function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+
+  function plat() { return document.querySelector("input[name=plat]:checked").value; }
+  function dest() { var c = document.querySelector("input[name=dest]:checked"); return c ? c.value : "wa"; }
+  function kind(o, d) {
+    if (o === "awareness") return "reach";
+    if (o === "traffic") return "click";
+    if (d === "wa") return "chat";
+    if (d === "store") return "store";
+    if (d === "web") return o === "leads" ? "lead" : "click";
+    return "click";
+  }
+
+  function buildStatic() {
+    var t = T(), keep = { ind: $("ind").value, obj: $("obj").value, days: $("days").value }, dv = dest();
+    $("ind").innerHTML = Object.keys(t.ind).map(function (k) { return '<option value="' + k + '">' + esc(t.ind[k]) + "</option>"; }).join("");
+    $("ind").value = keep.ind || "fnb";
+    $("days").innerHTML = ["7", "14", "30"].map(function (n) { return '<option value="' + n + '">' + fmt(t.days, { n: n }) + "</option>"; }).join("");
+    $("days").value = keep.days || "14";
+    var g = plat() === "google";
+    $("obj").innerHTML = Object.keys(t.obj).map(function (k) { return '<option value="' + k + '"' + (g && k === "awareness" ? " disabled" : "") + ">" + esc(t.obj[k]) + "</option>"; }).join("");
+    var ov = keep.obj || "leads"; if (g && ov === "awareness") ov = "traffic"; $("obj").value = ov;
+    $("dest").innerHTML = Object.keys(t.dest).map(function (k) { return '<label><input type="radio" name="dest" value="' + k + '"' + (k === dv ? " checked" : "") + "><span>" + esc(t.dest[k]) + "</span></label>"; }).join("");
+    [].forEach.call(document.querySelectorAll("input[name=dest]"), function (x) { x.addEventListener("change", render); });
+    var st = S.st[lang()];
+    [].forEach.call(document.querySelectorAll("[data-i]"), function (el) {
+      var k = el.getAttribute("data-i");
+      if (k === "h1") el.innerHTML = H1[lang()]; else if (st[k]) el.textContent = st[k];
+    });
+  }
+
+  function calc() {
+    var daily = num($("budget").value), days = +$("days").value, ind = $("ind").value, d = dest(), o = $("obj").value, pf = plat();
+    var k = kind(o, d), m = IND[ind] || 1, p = P[pf], sc = {};
+    ["k", "t", "o"].forEach(function (s) {
+      var budget = daily * days, imp, clk;
+      if (p.cost === "cpm") { imp = budget / (p.c[s] * m) * 1000; clk = imp * p.ctr[s]; }
+      else { clk = budget / (p.c[s] * m); imp = clk / p.ctr[s]; }
+      var res = k === "reach" ? imp / FREQ[s] : k === "click" ? clk : k === "lead" ? clk * LEAD[s] : clk * p.chat[s] * (k === "store" ? .7 : 1);
+      sc[s] = { imp: imp, clk: clk, res: res, cpr: res > 0 ? budget / res : 0 };
+    });
+    var conv = (k === "chat" || k === "store" || k === "lead") ? CLOSE[ind] : CLICKBUY[ind];
+    return { daily: daily, days: days, budget: daily * days, ind: ind, d: d, o: o, pf: pf, k: k, sc: sc, conv: conv };
+  }
+
+  function render() {
+    var t = T(), r = calc(), res = $("res"), w = [];
+    var g = r.pf === "google";
+    if ((r.d === "shopee" || r.d === "gofood") && (r.o === "sales" || r.o === "leads")) w.push(fmt(t.w_track, { d: t.dest[r.d] }));
+    if (r.o === "sales" && r.d === "web") w.push(t.w_sales);
+    if (r.o === "awareness") w.push(t.w_aware);
+    if (r.d === "store" && r.o !== "awareness") w.push(t.w_store);
+    if (g) w.push(t.w_google);
+    $("warn").textContent = w.join(" ");
+    var bh = $("bhint");
+    if (r.daily && r.daily < MIN_DAILY) { bh.className = "hint err"; bh.textContent = t.minErr; }
+    else { bh.className = "hint"; bh.textContent = r.daily ? fmt(t.budgetHint, { t: rp(r.budget), d: r.days }) + (r.daily < 20000 ? t.small : "") : ""; }
+    if (r.daily < MIN_DAILY) { res.innerHTML = '<p class="empty">' + t.minBudget + "</p>"; return; }
+
+    var sc = r.sc, uk = r.k, un = t.u[uk], h = "";
+    h += '<div class="tiles">';
+    h += tile(t.imp, rng(sc.k.imp, sc.o.imp, cnt), t.impS);
+    if (uk !== "reach") h += tile(t.clk, rng(sc.k.clk, sc.o.clk, cnt), t.clkS);
+    h += tile(uk === "reach" ? t.reach : fmt(t.resOf, { u: un }), rng(sc.k.res, sc.o.res, cnt), uk === "reach" ? t.reachS : fmt(t.inDays, { d: r.days }));
+    h += tile(uk === "reach" ? t.cost1k : fmt(t.cost, { u: un }), uk === "reach" ? rng(sc.o.cpr * 1000, sc.k.cpr * 1000, rps) : rng(sc.o.cpr, sc.k.cpr, rps), t.costS);
+    h += "</div>";
+
+    var price = num($("price").value), mg = parseFloat($("margin").value) || 0, lgl = t;
+    if (uk !== "reach" && price > 0 && mg > 0) {
+      var prof = price * mg / 100, cb = { k: sc.k.cpr / r.conv, t: sc.t.cpr / r.conv, o: sc.o.cpr / r.conv };
+      var buy = { k: sc.k.res * r.conv, t: sc.t.res * r.conv, o: sc.o.res * r.conv };
+      var rev = { k: buy.k * price, o: buy.o * price };
+      var cls, vk, vals = { c: rng(cb.o, cb.k, rps), p: rps(prof) };
+      if (cb.k <= prof) { cls = "v-ok"; vk = "v_ok"; }
+      else if (cb.t <= prof) { cls = "v-mid"; vk = "v_mid"; }
+      else if (cb.o <= prof) { cls = "v-risk"; vk = "v_risk"; }
+      else { cls = "v-bad"; vk = "v_bad"; }
+      h += '<div class="verdict ' + cls + '"><b>' + t[vk] + "</b><p>" + fmt(t[vk + "_t"], vals) + "</p></div>";
+      var max = Math.max(cb.k, prof) * 1.12, pos = function (v) { return Math.min(100, v / max * 100); };
+      h += '<div class="bar" role="img" aria-label="' + esc(t.lblBar + ": " + vals.c + ". " + t.lgB + ": " + vals.p) + '"><div class="rng" style="left:' + pos(cb.o) + "%;width:" + Math.max(1.5, pos(cb.k) - pos(cb.o)) + '%"></div><div class="mid" style="left:' + pos(cb.t) + '%"></div><div class="be" style="left:' + pos(prof) + '%"><span>' + t.bepWord + "</span></div></div>";
+      h += '<div class="legend"><span>' + t.lgR + "</span><span>" + t.lgM + "</span><span>" + t.lgB + " " + rps(prof) + "</span></div>";
+      h += '<div class="tiles" style="margin-top:14px">';
+      h += tile(t.profit, rps(prof), t.profitS);
+      h += tile(t.cpb, rng(cb.o, cb.k, rps), t.cpbS);
+      h += tile(t.buyers, rng(buy.k, buy.o, cnt), t.buyersS);
+      h += tile(t.rev, rng(rev.k, rev.o, rps), t.revS);
+      h += "</div>";
+    } else if (uk !== "reach") {
+      h += '<p class="empty" style="margin-bottom:16px">' + t.noBep + "</p>";
+    }
+
+    var hd = $("handle").value.trim().slice(0, 60);
+    var plN = { meta: "Meta Ads", tiktok: "TikTok Ads", google: "Google Ads" }[r.pf];
+    var msg = fmt(t.wa, { pl: plN, i: t.ind[r.ind], b: rp(r.daily), d: r.days, de: t.dest[r.d], o: t.obj[r.o],
+      r: uk === "reach" ? "" : fmt(t.waR, { u: un, x: rng(sc.k.res, sc.o.res, cnt) }), h: hd ? fmt(t.waH, { h: hd }) : "" });
+    h += '<a class="btn btn-primary btn-block" target="_blank" rel="noopener noreferrer" href="https://wa.me/' + WA + "?text=" + encodeURIComponent(msg) + '">' + t.cta + "</a>";
+
+    var rows = ["k", "t", "o"].map(function (s, i) {
+      var c = P[r.pf].c[s] * (IND[r.ind] || 1);
+      return "<tr><td>" + t.sc[i] + "</td><td>" + (P[r.pf].cost === "cpm" ? t.cpm : t.cpc) + " " + rp(c) + "</td><td>" + (P[r.pf].ctr[s] * 100).toFixed(1).replace(".", lang() === "en" ? "." : ",") + "%</td><td>" + Math.round(P[r.pf].chat[s] * 100) + "%</td></tr>";
+    }).join("");
+    h += '<details class="src"><summary>' + t.srcT + "</summary><ul><li>" + t.s1 + "</li><li>" + t.s2 + "</li><li>" + t.s3 + "</li></ul><table><thead><tr>" + t.th.map(function (x) { return "<th>" + x + "</th>"; }).join("") + "</tr></thead><tbody>" + rows + "</tbody></table></details>";
+    res.innerHTML = h;
+  }
+  function tile(a, b, c) { return '<div class="tile-s"><small>' + esc(a) + "</small><b>" + b + "</b><em>" + esc(c) + "</em></div>"; }
+
+  function money(el) { var n = num(el.value); el.value = n ? n.toLocaleString("id-ID") : ""; }
+  function onPlat() { buildStatic(); render(); }
+  [].forEach.call(document.querySelectorAll("input[name=plat]"), function (x) { x.addEventListener("change", onPlat); });
+  ["budget", "price"].forEach(function (i) { $(i).addEventListener("input", function () { money($(i)); render(); }); });
+  ["days", "ind", "obj", "margin", "handle"].forEach(function (i) { $(i).addEventListener("input", render); });
+  $("f").addEventListener("submit", function (e) { e.preventDefault(); });
+  new MutationObserver(function () { buildStatic(); render(); }).observe(root, { attributes: true, attributeFilter: ["data-lang"] });
+  buildStatic(); render();
+})();
