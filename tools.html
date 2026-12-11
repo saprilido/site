@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="id" data-lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kalkulator Performa Iklan - apink | Strategic Brand & AI Creative Director</title>
+<meta name="description" content="Kalkulator performa iklan Meta Ads, TikTok Ads, dan Google Ads. Perkirakan hasil dan cek titik impas (BEP) sebelum kamu berinvestasi lewat iklan.">
+<link rel="canonical" href="https://apink.web.id/tools">
+<meta name="theme-color" content="#F6F3EF" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0E0B14" media="(prefers-color-scheme: dark)">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="id_ID">
+<meta property="og:site_name" content="apink">
+<meta property="og:title" content="Kalkulator Performa Iklan - apink">
+<meta property="og:description" content="Perkirakan hasil iklan dan cek titik impas (BEP) sebelum Anda berinvestasi lewat iklan.">
+<meta property="og:image" content="https://ik.imagekit.io/aify/portfolio/Saprilido_Jaya_Apink.jpg">
+<meta property="og:url" content="https://apink.web.id/tools">
+<link rel="icon" type="image/png" href="favicon2.png">
+<link rel="apple-touch-icon" href="favicon2.png">
+<link rel="preload" href="assets/fonts/bricolage-grotesque-latin-opsz-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/figtree-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/style.css">
+<script>(function(){var d=document.documentElement,l='id';d.className+=' js';try{var q=new URLSearchParams(location.search).get('lang');if(q==='en'||q==='id'){l=q;localStorage.setItem('apink-lang',q)}else{l=localStorage.getItem('apink-lang')==='en'?'en':'id'}}catch(e){}d.setAttribute('data-lang',l)})();</script>
+<!-- Meta Pixel Code -->
+<script>
+!function(f,b,e,v,n,t,s)
+{if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
+n.queue=[];t=b.createElement(e);t.async=!0;
+t.src=v;s=b.getElementsByTagName(e)[0];
+s.parentNode.insertBefore(t,s)}(window, document,'script',
+'https://connect.facebook.net/en_US/fbevents.js');
+fbq('init', '964707533016980');
+fbq('track', 'PageView');
+</script>
+<noscript><img height="1" width="1" style="display:none"
+src="https://www.facebook.com/tr?id=964707533016980&ev=PageView&noscript=1"
+/></noscript>
+<!-- End Meta Pixel Code -->
+
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-N0DPQQLY1H"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-N0DPQQLY1H');
+</script>
+<style>
+.calc{display:grid;gap:clamp(16px,2.4vw,26px);grid-template-columns:1fr;align-items:start}
+@media (min-width:900px){.calc{grid-template-columns:minmax(0,5fr) minmax(0,6fr)}.res-card{position:sticky;top:84px}}
+.panel{border-radius:var(--r-lg);padding:clamp(18px,2.6vw,28px)}
+.panel h2{font-size:1.3rem;letter-spacing:-.02em;margin-bottom:16px}
+.fld{display:flex;flex-direction:column;gap:7px;margin-bottom:16px;min-width:0;border:0;padding:0}
+.fld>label,.fld>legend{font-size:.8rem;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);padding:0}
+.fld input[type=text],.fld input[type=number],.fld select{
+  width:100%;min-height:50px;padding:0 16px;border-radius:16px;font:600 1rem var(--font-body);color:var(--ink);
+  background:var(--glass-strong);border:1px solid var(--glass-line);box-shadow:inset 0 1px 0 var(--glass-hi);
+}
+.fld select{appearance:none;-webkit-appearance:none;padding-right:42px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3 6l5 5 5-5' fill='none' stroke='%23888' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center;background-size:16px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.seg{display:flex;flex-wrap:wrap;gap:8px}
+.seg label{position:relative}
+.seg input{position:absolute;inset:0;opacity:0;cursor:pointer;margin:0}
+.seg span{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:999px;font-weight:600;font-size:.95rem;color:var(--muted);background:var(--glass);border:1px solid var(--glass-line);transition:background .3s,color .3s,transform .3s var(--ease)}
+.seg input:checked+span{color:#fff;border-color:transparent;background:var(--grad);box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 10px 22px -10px rgba(217,31,106,.65)}
+.seg input:focus-visible+span{outline:3px solid var(--violet);outline-offset:2px}
+.seg input:active+span{transform:scale(.96)}
+.hint{font-size:.88rem;color:var(--muted);margin:0}
+.hint.err{color:#C0392B;font-weight:600}
+@media (prefers-color-scheme:dark){.hint.err{color:#FF8A7A}}
+.note{font-size:.92rem;border-radius:16px;padding:10px 14px;background:var(--glass);border:1px solid var(--glass-line);margin:0 0 16px}
+.note:empty{display:none}
+hr.sep{border:0;border-top:1px solid var(--line);margin:8px 0 22px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:16px}
+.tile-s{padding:14px 16px;border-radius:20px;background:var(--glass);border:1px solid var(--glass-line)}
+.tile-s small{display:block;font-size:.75rem;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
+.tile-s b{display:block;font-family:var(--font-display);font-size:1.3rem;letter-spacing:-.03em;line-height:1.2;margin-top:4px;overflow-wrap:break-word;word-break:keep-all}
+@media (max-width:480px){.tile-s b{font-size:1.08rem}.tile-s{padding:12px}}
+.tile-s em{display:block;font-style:normal;font-size:.82rem;color:var(--muted);margin-top:2px;line-height:1.35}
+.verdict{border-radius:22px;padding:16px 18px;margin:4px 0 14px;border:1px solid var(--glass-line)}
+.verdict b{display:block;font-family:var(--font-display);font-size:1.2rem;letter-spacing:-.02em;line-height:1.25}
+.verdict p{margin:6px 0 0;color:var(--muted);font-size:.97rem;line-height:1.5}
+.v-ok{background:rgba(32,200,110,.16)}.v-mid{background:rgba(240,170,40,.18)}.v-risk{background:rgba(255,120,60,.18)}.v-bad{background:rgba(220,50,60,.14)}
+.bar{position:relative;height:14px;border-radius:999px;background:var(--glass);border:1px solid var(--glass-line);margin:34px 0 10px}
+.bar .rng{position:absolute;top:0;bottom:0;border-radius:999px;background:var(--grad);opacity:.85}
+.bar .mid{position:absolute;top:-4px;bottom:-4px;width:4px;margin-left:-2px;border-radius:2px;background:var(--ink)}
+.bar .be{position:absolute;top:-10px;bottom:-10px;border-left:2px dashed var(--pink-text)}
+.bar .be span{position:absolute;top:-22px;left:0;transform:translateX(-50%);font-size:.75rem;font-weight:700;color:var(--pink-text);white-space:nowrap}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:.82rem;color:var(--muted);margin-bottom:6px}
+.empty{color:var(--muted)}
+.src{margin-top:18px;border-top:1px solid var(--line);padding-top:12px}
+.src summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}
+.src ul{display:grid;gap:8px;color:var(--muted);font-size:.92rem;padding-left:20px;list-style:disc;margin-top:6px}
+.src a{text-decoration:underline}
+.src table{width:100%;border-collapse:collapse;font-size:.85rem;margin-top:12px}
+.src th,.src td{text-align:left;padding:7px 6px;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
+.src th{font-size:.72rem;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+.disc{margin-top:22px;color:var(--muted);font-size:.9rem}
+</style>
+</head>
+<body>
+<a class="skip" href="#main" data-t="skip">Lewati ke konten</a>
+<header class="topbar container">
+<a class="brand" href="/" aria-label="apink, ke beranda" data-ta="aria-label:aria.home">apink<span>.</span></a>
+<nav class="menu glass" aria-label="Menu utama" data-ta="aria-label:aria.menu"><a href="work" data-t="nav.work">Karya</a><a href="services" data-t="nav.services">Layanan</a><a href="about" data-t="nav.about">Tentang</a><a href="tools" aria-current="page">Tools</a></nav>
+<div class="lang glass" role="group" aria-label="Pilih bahasa" data-ta="aria-label:aria.lang">
+<button type="button" data-set="id" aria-pressed="true" lang="id">ID</button>
+<button type="button" data-set="en" aria-pressed="false" lang="en">EN</button>
+</div>
+</header>
+<main id="main">
+<section class="page-hero container">
+<h1 data-i="h1">Kalkulator <span class="grad">Performa Iklan</span></h1>
+<p class="lead" data-i="lead">Sebelum berinvestasi lewat iklan, cari tahu dulu perkiraan hasil yang bisa Anda dapat.</p>
+</section>
+<section class="section"><div class="container calc">
+<form class="panel glass" id="f" autocomplete="off" novalidate>
+<h2 data-i="plan">Rencana iklan</h2>
+<fieldset class="fld"><legend data-i="platform">Platform iklan</legend>
+<div class="seg" id="plat">
+<label><input type="radio" name="plat" value="meta" checked><span>Meta Ads</span></label>
+<label><input type="radio" name="plat" value="tiktok"><span>TikTok Ads</span></label>
+<label><input type="radio" name="plat" value="google"><span>Google Ads</span></label>
+</div></fieldset>
+<div class="row2">
+<div class="fld"><label for="budget" data-i="budget">Budget per hari (Rp)</label><input id="budget" type="text" inputmode="numeric" value="50.000"></div>
+<div class="fld"><label for="days" data-i="days">Durasi</label><select id="days"><option value="7">7</option><option value="14" selected>14</option><option value="30">30</option></select></div>
+</div>
+<p class="hint" id="bhint" style="margin:-8px 0 16px"></p>
+<div class="fld"><label for="ind" data-i="ind">Industri</label><select id="ind"></select></div>
+<fieldset class="fld"><legend data-i="dest">Tujuan: pembeli diarahkan ke</legend>
+<div class="seg" id="dest"></div></fieldset>
+<div class="fld"><label for="obj" data-i="obj">Objective campaign</label><select id="obj"></select></div>
+<p class="note" id="warn" role="status"></p>
+<hr class="sep">
+<h2 data-i="bep">Uji BEP (Break Even Point)</h2>
+<p class="hint" style="margin:-8px 0 16px" data-i="bephint">BEP adalah titik saat biaya iklan sama dengan untung penjualan. Di bawah itu untung, di atas itu rugi.</p>
+<div class="row2">
+<div class="fld"><label for="price" data-i="price">Harga jual rata-rata (Rp)</label><input id="price" type="text" inputmode="numeric" value="80.000"></div>
+<div class="fld"><label for="margin" data-i="margin">Untung kotor (%)</label><input id="margin" type="number" min="1" max="95" value="50"></div>
+</div>
+<div class="fld"><label for="handle" data-i="handle">Akun IG atau TikTok (opsional)</label><input id="handle" type="text" placeholder="@namaakun" maxlength="60"></div>
+</form>
+<section class="panel glass res-card" aria-live="polite">
+<h2 data-i="est">Perkiraan hasil</h2>
+<div id="res"></div>
+</section>
+</div></section>
+<section class="section"><div class="container"><p class="disc" data-i="disc">Perkiraan ini bukan data akun Anda. Hasil nyata bergantung materi iklan, penawaran, dan kondisi pasar.</p></div></section>
+</main>
+<footer class="container foot"></footer>
+<script src="assets/app.js" defer></script>
+<script src="assets/tools.js" defer></script>
+</body>
+</html>
