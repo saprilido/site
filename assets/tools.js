@@ -43,7 +43,7 @@
       lblBar: "Biaya iklan per pembeli", lgR: "Rentang biaya per pembeli", lgM: "Skenario tengah", lgB: "Untung per penjualan",
       bepWord: "Batas BEP",
       noBep: "Isi harga jual dan untung kotor untuk melihat apakah iklan ini balik modal.",
-      cta: "Minta audit akun lewat WhatsApp",
+      cta: "Diskusi lewat WhatsApp",
       wa: "Halo apink, saya sudah coba kalkulator performa iklan. Platform: {pl}. Industri: {i}. Budget {b} per hari selama {d} hari. Tujuan: {de}. Objective: {o}.{r}{h} Mohon bantu audit akun saya.",
       waR: " Perkiraan {u}: {x}.", waH: " Akun saya: {h}.",
       srcT: "Dari mana angka ini?",
@@ -77,7 +77,7 @@
       lblBar: "Ad cost per buyer", lgR: "Cost per buyer range", lgM: "Middle scenario", lgB: "Profit per sale",
       bepWord: "BEP limit",
       noBep: "Enter price and gross margin to see whether this ad breaks even.",
-      cta: "Ask for an account audit on WhatsApp",
+      cta: "Discuss on WhatsApp",
       wa: "Hi apink, I tried the ad performance calculator. Platform: {pl}. Industry: {i}. Budget {b} per day for {d} days. Goal: {de}. Objective: {o}.{r}{h} Please help audit my account.",
       waR: " Estimated {u}: {x}.", waH: " My account: {h}.",
       srcT: "Where do these numbers come from?",
@@ -87,8 +87,8 @@
       th: ["Scenario", "Cost", "CTR", "Click to chat"], sc: ["Worst", "Middle", "Best"], cpm: "CPM", cpc: "CPC"
     },
     st: {
-      id: { nav: "", h1: "", plan: "Rencana iklan", platform: "Platform iklan", budget: "Budget per hari (Rp)", days: "Durasi", ind: "Industri", dest: "Tujuan: pembeli diarahkan ke", obj: "Objective campaign", bep: "Uji BEP (Break Even Point)", bephint: "BEP adalah titik saat biaya iklan sama dengan untung penjualan. Di bawah itu untung, di atas itu rugi.", price: "Harga jual rata-rata (Rp)", margin: "Untung kotor (%)", handle: "Akun IG atau TikTok (opsional)", est: "Perkiraan hasil", disc: "Perkiraan ini bukan data akun kamu. Hasil nyata bergantung materi iklan, penawaran, dan kondisi pasar.", lead: "Sebelum berinvestasi lewat iklan, cari tahu dulu perkiraan hasil yang bisa kamu dapat." },
-      en: { plan: "Ad plan", platform: "Ad platform", budget: "Daily budget (Rp)", days: "Duration", ind: "Industry", dest: "Goal: send buyers to", obj: "Campaign objective", bep: "BEP test (Break Even Point)", bephint: "BEP is the point where ad cost equals sales profit. Below it you profit, above it you lose.", price: "Average selling price (Rp)", margin: "Gross margin (%)", handle: "IG or TikTok account (optional)", est: "Estimated results", disc: "This is an estimate, not data from your account. Real results depend on creative, offer, and market conditions.", lead: "Before investing in ads, find out roughly what results you can expect." }
+      id: { nav: "", h1: "", plan: "Rencana iklan", platform: "Platform iklan", budget: "Budget per hari (Rp)", days: "Durasi", ind: "Industri", dest: "Tujuan: pembeli diarahkan ke", obj: "Objective campaign", bep: "Uji BEP (Break Even Point)", opt: "Opsional", bephint: "BEP adalah titik saat biaya iklan sama dengan untung penjualan. Di bawah itu untung, di atas itu rugi.", price: "Harga jual rata-rata (Rp)", margin: "Untung kotor (%)", handle: "Akun IG atau TikTok (opsional)", est: "Perkiraan hasil", disc: "Perkiraan ini bukan data akun Anda. Hasil nyata bergantung materi iklan, penawaran, dan kondisi pasar.", lead: "Sebelum berinvestasi lewat iklan, cari tahu dulu perkiraan hasil yang bisa Anda dapat." },
+      en: { plan: "Ad plan", platform: "Ad platform", budget: "Daily budget (Rp)", days: "Duration", ind: "Industry", dest: "Goal: send buyers to", obj: "Campaign objective", bep: "BEP test (Break Even Point)", opt: "Optional", bephint: "BEP is the point where ad cost equals sales profit. Below it you profit, above it you lose.", price: "Average selling price (Rp)", margin: "Gross margin (%)", handle: "IG or TikTok account (optional)", est: "Estimated results", disc: "This is an estimate, not data from your account. Real results depend on creative, offer, and market conditions.", lead: "Before investing in ads, find out roughly what results you can expect." }
     }
   };
   var H1 = { id: "Kalkulator <span class=\"grad\">Performa Iklan</span>", en: "Ad Performance <span class=\"grad\">Calculator</span>" };
@@ -132,7 +132,7 @@
     var st = S.st[lang()];
     [].forEach.call(document.querySelectorAll("[data-i]"), function (el) {
       var k = el.getAttribute("data-i");
-      if (k === "h1") el.innerHTML = H1[lang()]; else if (st[k]) el.textContent = st[k];
+      if (k === "h1") el.innerHTML = H1[lang()]; else if (k === "bep") el.innerHTML = esc(st.bep) + ' <span class="opt">' + st.opt + "</span>"; else if (st[k]) el.textContent = st[k];
     });
   }
 
@@ -165,9 +165,9 @@
     if (r.daily < MIN_DAILY) { res.innerHTML = '<p class="empty">' + t.minBudget + "</p>"; return; }
 
     var sc = r.sc, uk = r.k, un = t.u[uk], h = "";
-    h += '<div class="tiles">';
+    h += '<div class="tiles two">';
     h += tile(t.imp, rng(sc.k.imp, sc.o.imp, cnt), t.impS);
-    if (uk !== "reach") h += tile(t.clk, rng(sc.k.clk, sc.o.clk, cnt), t.clkS);
+    if (uk !== "reach" && uk !== "click") h += tile(t.clk, rng(sc.k.clk, sc.o.clk, cnt), t.clkS);
     h += tile(uk === "reach" ? t.reach : fmt(t.resOf, { u: un }), rng(sc.k.res, sc.o.res, cnt), uk === "reach" ? t.reachS : fmt(t.inDays, { d: r.days }));
     h += tile(uk === "reach" ? t.cost1k : fmt(t.cost, { u: un }), uk === "reach" ? rng(sc.o.cpr * 1000, sc.k.cpr * 1000, rps) : rng(sc.o.cpr, sc.k.cpr, rps), t.costS);
     h += "</div>";
@@ -190,7 +190,7 @@
       h += tile(t.profit, rps(prof), t.profitS);
       h += tile(t.cpb, rng(cb.o, cb.k, rps), t.cpbS);
       h += tile(t.buyers, rng(buy.k, buy.o, cnt), t.buyersS);
-      h += tile(t.rev, rng(rev.k, rev.o, rps), t.revS);
+      h += tile(t.rev, rng(rev.k, rev.o, rps), t.revS, "wide");
       h += "</div>";
     } else if (uk !== "reach") {
       h += '<p class="empty" style="margin-bottom:16px">' + t.noBep + "</p>";
@@ -209,7 +209,7 @@
     h += '<details class="src"><summary>' + t.srcT + "</summary><ul><li>" + t.s1 + "</li><li>" + t.s2 + "</li><li>" + t.s3 + "</li></ul><table><thead><tr>" + t.th.map(function (x) { return "<th>" + x + "</th>"; }).join("") + "</tr></thead><tbody>" + rows + "</tbody></table></details>";
     res.innerHTML = h;
   }
-  function tile(a, b, c) { return '<div class="tile-s"><small>' + esc(a) + "</small><b>" + b + "</b><em>" + esc(c) + "</em></div>"; }
+  function tile(a, b, c, x) { return '<div class="tile-s' + (x ? " " + x : "") + '"><small>' + esc(a) + "</small><b>" + b + "</b><em>" + esc(c) + "</em></div>"; }
 
   function money(el) { var n = num(el.value); el.value = n ? n.toLocaleString("id-ID") : ""; }
   function onPlat() { buildStatic(); render(); }
