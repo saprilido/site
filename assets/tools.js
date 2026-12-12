@@ -31,7 +31,7 @@
       w_google: "Google Ads menjangkau orang yang sedang mencari, jadi tidak ada objective Awareness.",
       minBudget: "Isi budget minimal Rp18.500 per hari untuk melihat perkiraan.",
       imp: "Tayangan", impS: "kali iklan muncul", clk: "Klik", clkS: "klik ke link", reach: "Jangkauan", reachS: "orang berbeda",
-      resOf: "Hasil: {u}", inDays: "dalam {d} hari", cost: "Biaya per {u}", costS: "terbaik sampai terburuk", cost1k: "Biaya per 1.000 jangkauan",
+      resOf: "Hasil: {u}", inDays: "dalam {d} hari", est: "estimasi", perDay: "per hari", cost: "Biaya per {u}", costS: "terbaik sampai terburuk", cost1k: "Biaya per 1.000 jangkauan",
       u: { reach: "jangkauan", click: "klik", chat: "chat", store: "chat atau telepon", lead: "lead" },
       to: " sampai ",
       buyers: "Pembeli", buyersS: "perkiraan dari hasil di atas", rev: "Omzet", revS: "bukan untung", roas: "Omzet per Rp1 iklan", roasS: "belum termasuk biaya jasa",
@@ -65,7 +65,7 @@
       w_google: "Google Ads reaches people who are already searching, so there is no Awareness objective.",
       minBudget: "Enter at least Rp18,500 per day to see an estimate.",
       imp: "Impressions", impS: "times the ad is shown", clk: "Clicks", clkS: "clicks to the link", reach: "Reach", reachS: "unique people",
-      resOf: "Result: {u}", inDays: "in {d} days", cost: "Cost per {u}", costS: "best to worst", cost1k: "Cost per 1,000 reach",
+      resOf: "Result: {u}", inDays: "in {d} days", est: "estimate", perDay: "per day", cost: "Cost per {u}", costS: "best to worst", cost1k: "Cost per 1,000 reach",
       u: { reach: "reach", click: "click", chat: "chat", store: "chat or call", lead: "lead" },
       to: " to ",
       buyers: "Buyers", buyersS: "estimated from the result above", rev: "Revenue", revS: "not profit", roas: "Revenue per Rp1 of ads", roasS: "service fee not included",
@@ -102,7 +102,8 @@
   function loc() { return lang() === "en" ? "en-US" : "id-ID"; }
   function rp(n) { return "Rp" + Math.round(n).toLocaleString(loc()); }
   function sig(n) { if (n <= 0) return 0; var m = Math.pow(10, Math.max(0, Math.floor(Math.log10(n)) - 1)); return Math.round(n / m) * m; }
-  function cnt(n) { n = sig(n); if (n >= 1e6) { var d = lang() === "en" ? "." : ","; var s = (n / 1e6).toFixed(1).replace(/\.0$/, "").replace(".", d); return s + (lang() === "en" ? "M" : " jt"); } return n.toLocaleString(loc()); }
+  function sig3(n) { if (n <= 0) return 0; var m = Math.pow(10, Math.max(0, Math.floor(Math.log10(n)) - 2)); return Math.round(n / m) * m; }
+  function cnt(n) { n = sig3(n); if (n >= 1e6) { var d = lang() === "en" ? "." : ","; var s = (n / 1e6).toFixed(1).replace(/\.0$/, "").replace(".", d); return s + (lang() === "en" ? "M" : " jt"); } return n.toLocaleString(loc()); }
   function rps(n) { return rp(sig(n)); }
   function rng(a, b, f) { var x = f(a), y = f(b); return x === y ? x : x + T().to + y; }
   function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
@@ -146,6 +147,8 @@
       var res = k === "reach" ? imp / FREQ[s] : k === "click" ? clk : k === "lead" ? clk * LEAD[s] : clk * p.chat[s] * (k === "store" ? .7 : 1);
       sc[s] = { imp: imp, clk: clk, res: res, cpr: res > 0 ? budget / res : 0 };
     });
+    /* Lantai tampilan: hasil bawah minimal 3 supaya budget kecil tetap punya estimasi */
+    ['clk', 'res'].forEach(function (f) { sc.k[f + 'F'] = Math.max(sc.k[f], 3); sc.t[f + 'F'] = Math.max(sc.t[f], sc.k[f + 'F']); sc.o[f + 'F'] = Math.max(sc.o[f], sc.t[f + 'F']); });
     var conv = (k === "chat" || k === "store" || k === "lead") ? CLOSE[ind] : CLICKBUY[ind];
     return { daily: daily, days: days, budget: daily * days, ind: ind, d: d, o: o, pf: pf, k: k, sc: sc, conv: conv };
   }
@@ -167,15 +170,15 @@
     var sc = r.sc, uk = r.k, un = t.u[uk], h = "";
     h += '<div class="tiles two">';
     h += tile(t.imp, rng(sc.k.imp, sc.o.imp, cnt), t.impS);
-    if (uk !== "reach" && uk !== "click") h += tile(t.clk, rng(sc.k.clk, sc.o.clk, cnt), t.clkS);
-    h += tile(uk === "reach" ? t.reach : fmt(t.resOf, { u: un }), rng(sc.k.res, sc.o.res, cnt), uk === "reach" ? t.reachS : fmt(t.inDays, { d: r.days }));
+    if (uk !== "reach" && uk !== "click") h += tile(t.clk, rng(sc.k.clkF, sc.o.clkF, cnt), t.clkS);
+    h += tile(uk === "reach" ? t.reach : fmt(t.resOf, { u: un }), rng(sc.k.resF, sc.o.resF, cnt), uk === "reach" ? t.reachS : fmt(t.inDays, { d: r.days }) + " (" + t.est + "), " + rng(sc.k.resF / r.days, sc.o.resF / r.days, dayN) + " " + t.perDay);
     h += tile(uk === "reach" ? t.cost1k : fmt(t.cost, { u: un }), uk === "reach" ? rng(sc.o.cpr * 1000, sc.k.cpr * 1000, rps) : rng(sc.o.cpr, sc.k.cpr, rps), t.costS);
     h += "</div>";
 
     var price = num($("price").value), mg = parseFloat($("margin").value) || 0, lgl = t;
     if (uk !== "reach" && price > 0 && mg > 0) {
       var prof = price * mg / 100, cb = { k: sc.k.cpr / r.conv, t: sc.t.cpr / r.conv, o: sc.o.cpr / r.conv };
-      var buy = { k: sc.k.res * r.conv, t: sc.t.res * r.conv, o: sc.o.res * r.conv };
+      var buy = { k: Math.max(sc.k.resF * r.conv, 1), t: Math.max(sc.t.resF * r.conv, 1), o: Math.max(sc.o.resF * r.conv, 1) };
       var rev = { k: buy.k * price, o: buy.o * price };
       var cls, vk, vals = { c: rng(cb.o, cb.k, rps), p: rps(prof) };
       if (cb.k <= prof) { cls = "v-ok"; vk = "v_ok"; }
@@ -199,7 +202,7 @@
     var hd = $("handle").value.trim().slice(0, 60);
     var plN = { meta: "Meta Ads", tiktok: "TikTok Ads", google: "Google Ads" }[r.pf];
     var msg = fmt(t.wa, { pl: plN, i: t.ind[r.ind], b: rp(r.daily), d: r.days, de: t.dest[r.d], o: t.obj[r.o],
-      r: uk === "reach" ? "" : fmt(t.waR, { u: un, x: rng(sc.k.res, sc.o.res, cnt) }), h: hd ? fmt(t.waH, { h: hd }) : "" });
+      r: uk === "reach" ? "" : fmt(t.waR, { u: un, x: rng(sc.k.resF, sc.o.resF, cnt) }), h: hd ? fmt(t.waH, { h: hd }) : "" });
     h += '<a class="btn btn-primary btn-block" target="_blank" rel="noopener noreferrer" href="https://wa.me/' + WA + "?text=" + encodeURIComponent(msg) + '">' + t.cta + "</a>";
 
     var rows = ["k", "t", "o"].map(function (s, i) {
@@ -209,6 +212,7 @@
     h += '<details class="src"><summary>' + t.srcT + "</summary><ul><li>" + t.s1 + "</li><li>" + t.s2 + "</li><li>" + t.s3 + "</li></ul><table><thead><tr>" + t.th.map(function (x) { return "<th>" + x + "</th>"; }).join("") + "</tr></thead><tbody>" + rows + "</tbody></table></details>";
     res.innerHTML = h;
   }
+  function dayN(n) { return n < 10 ? (Math.round(n * 10) / 10).toLocaleString(loc()) : Math.round(n).toLocaleString(loc()); }
   function tile(a, b, c, x) { return '<div class="tile-s' + (x ? " " + x : "") + '"><small>' + esc(a) + "</small><b>" + b + "</b><em>" + esc(c) + "</em></div>"; }
 
   function money(el) { var n = num(el.value); el.value = n ? n.toLocaleString("id-ID") : ""; }
