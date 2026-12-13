@@ -277,6 +277,13 @@
     var n = e.target.name; if (n !== "wirep" && n !== "wicre") return;
     WI[n === "wirep" ? "rep" : "cre"] = parseFloat(e.target.value); render();
   });
+  /* Event tombol WhatsApp: Meta Pixel (Contact) dan Google tag */
+  $("res").addEventListener("click", function (e) {
+    var a = e.target.closest && e.target.closest("a.btn-primary"); if (!a) return;
+    var d = { content_name: "calc_whatsapp", platform: plat(), objective: objv(), daily_budget: num($("budget").value), lang: lang() };
+    try { if (window.fbq) fbq("track", "Contact", d); } catch (_) {}
+    try { if (window.gtag) gtag("event", "click_whatsapp", d); } catch (_) {}
+  });
   var bs = $("bslide");
   function slideFill() { var v = Math.min(+bs.max, Math.max(+bs.min, num($("budget").value) || +bs.min)); bs.value = v; bs.style.setProperty("--p", ((v - bs.min) / (bs.max - bs.min) * 100) + "%"); }
   bs.addEventListener("input", function () { $("budget").value = (+bs.value).toLocaleString("id-ID"); slideFill(); render(); });
