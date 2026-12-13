@@ -92,8 +92,8 @@
       th: ["Scenario", "Cost", "CTR", "Click to chat"], sc: ["Conservative", "Middle", "Optimistic"], cpm: "CPM", cpc: "CPC"
     },
     st: {
-      id: { nav: "", h1: "", plan: "Rencana iklan", platform: "Platform iklan", budget: "Budget per hari (Rp)", days: "Durasi", ind: "Industri", dest: "Tujuan: pembeli diarahkan ke", obj: "Objective campaign", bep: "Uji BEP (Break Even Point)", opt: "Opsional", bephint: "BEP adalah titik saat biaya iklan sama dengan untung penjualan. Di bawah itu untung, di atas itu rugi.", price: "Harga jual rata-rata (Rp)", margin: "Untung kotor (%)", handle: "Akun IG atau TikTok (opsional)", est: "Perkiraan hasil", disc: "Perkiraan ini bukan data akun Anda. Hasil nyata bergantung materi iklan, penawaran, dan kondisi pasar.", lead: "Sebelum berinvestasi lewat iklan, cari tahu dulu perkiraan hasil yang bisa Anda dapat." },
-      en: { plan: "Ad plan", platform: "Ad platform", budget: "Daily budget (Rp)", days: "Duration", ind: "Industry", dest: "Goal: send buyers to", obj: "Campaign objective", bep: "BEP test (Break Even Point)", opt: "Optional", bephint: "BEP is the point where ad cost equals sales profit. Below it you profit, above it you lose.", price: "Average selling price (Rp)", margin: "Gross margin (%)", handle: "IG or TikTok account (optional)", est: "Estimated results", disc: "This is an estimate, not data from your account. Real results depend on creative, offer, and market conditions.", lead: "Before investing in ads, find out roughly what results you can expect." }
+      id: { nav: "", h1: "", plan: "Rencana iklan", platform: "Platform iklan", budget: "Budget per hari (Rp)", days: "Durasi", ind: "Industri", dest: "Tujuan: pembeli diarahkan ke", obj: "Objective campaign", bep: "Uji BEP (Break Even Point)", opt: "Opsional", bephint: "BEP adalah titik saat biaya iklan sama dengan untung penjualan. Di bawah itu untung, di atas itu rugi.", price: "Harga jual rata-rata (Rp)", margin: "Untung kotor (%)", handle: "Akun IG atau TikTok (opsional)", need: "Curhat dikit kebutuhan dan kendala Anda (opsional)", est: "Perkiraan hasil", disc: "Perkiraan ini bukan data akun Anda. Hasil nyata bergantung materi iklan, penawaran, dan kondisi pasar.", lead: "Sebelum berinvestasi lewat iklan, cari tahu dulu perkiraan hasil yang bisa Anda dapat." },
+      en: { plan: "Ad plan", platform: "Ad platform", budget: "Daily budget (Rp)", days: "Duration", ind: "Industry", dest: "Goal: send buyers to", obj: "Campaign objective", bep: "BEP test (Break Even Point)", opt: "Optional", bephint: "BEP is the point where ad cost equals sales profit. Below it you profit, above it you lose.", price: "Average selling price (Rp)", margin: "Gross margin (%)", handle: "IG or TikTok account (optional)", need: "Tell us a bit about your needs and challenges (optional)", est: "Estimated results", disc: "This is an estimate, not data from your account. Real results depend on creative, offer, and market conditions.", lead: "Before investing in ads, find out roughly what results you can expect." }
     }
   };
   var H1 = { id: "Kalkulator <span class=\"grad\">Performa Iklan</span>", en: "Ad Performance <span class=\"grad\">Calculator</span>" };
@@ -206,8 +206,23 @@
 
     var hd = $("handle").value.trim().slice(0, 60);
     var plN = { meta: "Meta Ads", tiktok: "TikTok Ads", google: "Google Ads" }[r.pf];
-    var msg = fmt(t.wa, { pl: plN, i: t.ind[r.ind], b: rp(r.daily), d: r.days, de: t.dest[r.d], o: t.obj[r.o],
-      r: uk === "reach" ? "" : fmt(t.waR, { u: un, x: rng(sc.k.resF, sc.o.resF, cnt) }), h: hd ? fmt(t.waH, { h: hd }) : "" });
+    var L = lang() === "en"
+      ? { hi: "Hi apink, I tried the ad performance calculator. Here are my inputs:", pl: "Platform", i: "Industry", b: "Daily budget", d: "Duration", tb: "Total budget", de: "Goal", o: "Objective", pr: "Average price", mg: "Gross margin", rs: "Estimated results", by: "Estimated buyers", cp: "Ad cost per buyer", ac: "My account", nd: "Needs and challenges", end: "Please help audit my account.", dd: " days" }
+      : { hi: "Halo apink, saya sudah coba kalkulator performa iklan. Ini data yang saya isi:", pl: "Platform", i: "Industri", b: "Budget per hari", d: "Durasi", tb: "Total budget", de: "Tujuan", o: "Objective", pr: "Harga jual rata-rata", mg: "Untung kotor", rs: "Perkiraan hasil", by: "Perkiraan pembeli", cp: "Biaya iklan per pembeli", ac: "Akun saya", nd: "Kebutuhan dan kendala", end: "Mohon bantu audit akun saya.", dd: " hari" };
+    var ln = [L.hi, "", L.pl + ": " + plN, L.i + ": " + t.ind[r.ind], L.b + ": " + rp(r.daily), L.d + ": " + r.days + L.dd, L.tb + ": " + rp(r.budget), L.de + ": " + t.dest[r.d], L.o + ": " + t.obj[r.o]];
+    var pv = num($("price").value), mv = parseFloat($("margin").value) || 0;
+    if (pv > 0 && mv > 0) { ln.push(L.pr + ": " + rp(pv)); ln.push(L.mg + ": " + mv + "%"); }
+    if (uk !== "reach") ln.push(L.rs + " (" + un + "): " + rng(sc.k.resF, sc.o.resF, cnt));
+    if (uk !== "reach" && pv > 0 && mv > 0) {
+      var cv = r.conv;
+      ln.push(L.by + ": " + rng(Math.max(sc.k.resF * cv, 1), Math.max(sc.o.resF * cv, 1), cnt));
+      ln.push(L.cp + ": " + rng(sc.o.cpr / cv, sc.k.cpr / cv, rps));
+    }
+    if (hd) ln.push(L.ac + ": " + hd);
+    var nd = $("need").value.trim().slice(0, 500);
+    if (nd) ln.push(L.nd + ": " + nd);
+    ln.push("", L.end);
+    var msg = ln.join("\n");
     h += '<a class="btn btn-primary btn-block" target="_blank" rel="noopener noreferrer" href="https://wa.me/' + WA + "?text=" + encodeURIComponent(msg) + '">' + t.cta + "</a>";
 
     var rows = ["k", "t", "o"].map(function (s, i) {
@@ -224,7 +239,7 @@
   function onPlat() { buildStatic(); render(); }
   [].forEach.call(document.querySelectorAll("input[name=plat]"), function (x) { x.addEventListener("change", onPlat); });
   ["budget", "price"].forEach(function (i) { $(i).addEventListener("input", function () { money($(i)); render(); }); });
-  ["days", "ind", "obj", "margin", "handle"].forEach(function (i) { $(i).addEventListener("input", render); });
+  ["days", "ind", "obj", "margin", "handle", "need"].forEach(function (i) { $(i).addEventListener("input", render); });
   $("f").addEventListener("submit", function (e) { e.preventDefault(); });
   new MutationObserver(function () { buildStatic(); render(); }).observe(root, { attributes: true, attributeFilter: ["data-lang"] });
   buildStatic(); render();
