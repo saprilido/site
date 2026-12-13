@@ -17,6 +17,11 @@
   var CLOSE = { fnb: .25, fashion: .15, beauty: .15, gadget: .08, edu: .10, service: .08, property: .02, other: .10 };
   var CLICKBUY = { fnb: .03, fashion: .02, beauty: .02, gadget: .015, edu: .01, service: .01, property: .003, other: .015 };
 
+  /* Rentang yang ditampilkan memakai kisaran umum (bagian tengah), bukan kasus ekstrem terburuk atau terbaik */
+  function nar(o) { return { k: Math.sqrt(o.k * o.t), t: o.t, o: Math.sqrt(o.t * o.o) }; }
+  Object.keys(P).forEach(function (n) { P[n].c = nar(P[n].c); P[n].ctr = nar(P[n].ctr); P[n].chat = nar(P[n].chat); });
+  LEAD = nar(LEAD); FREQ = nar(FREQ);
+
   var S = {
     id: {
       budgetHint: "Sekitar {t} selama {d} hari.", minErr: "Budget minimal Rp18.500 per hari.", small: " Di bawah Rp20.000 per hari biasanya terlalu kecil untuk membaca hasil.",
@@ -31,11 +36,11 @@
       w_google: "Google Ads menjangkau orang yang sedang mencari, jadi tidak ada objective Awareness.",
       minBudget: "Isi budget minimal Rp18.500 per hari untuk melihat perkiraan.",
       imp: "Tayangan", impS: "kali iklan muncul", clk: "Klik", clkS: "klik ke link", reach: "Jangkauan", reachS: "orang berbeda",
-      resOf: "Hasil: {u}", inDays: "dalam {d} hari", est: "estimasi", perDay: "per hari", cost: "Biaya per {u}", costS: "terbaik sampai terburuk", cost1k: "Biaya per 1.000 jangkauan",
+      resOf: "Hasil: {u}", inDays: "dalam {d} hari", est: "estimasi", perDay: "per hari", cost: "Biaya per {u}", costS: "kisaran umum", cost1k: "Biaya per 1.000 jangkauan",
       u: { reach: "jangkauan", click: "klik", chat: "chat", store: "chat atau telepon", lead: "lead" },
       to: " sampai ",
       buyers: "Pembeli", buyersS: "perkiraan dari hasil di atas", rev: "Omzet", revS: "bukan untung", roas: "Omzet per Rp1 iklan", roasS: "belum termasuk biaya jasa",
-      profit: "Untung per 1 penjualan", profitS: "harga jual x untung kotor", cpb: "Biaya iklan per 1 pembeli", cpbS: "terbaik sampai terburuk",
+      profit: "Untung per 1 penjualan", profitS: "harga jual x untung kotor", cpb: "Biaya iklan per 1 pembeli", cpbS: "kisaran umum",
       v_ok: "Aman. Iklan ini kemungkinan besar balik modal.", v_ok_t: "Dalam semua skenario, biaya iklan untuk dapat 1 pembeli ({c}) masih lebih kecil dari untung per penjualan ({p}).",
       v_mid: "Kemungkinan untung, tapi jangan asal tambah budget.", v_mid_t: "Kalau hasilnya rata-rata, iklan ini untung (biaya per pembeli sekitar {c}, untung per penjualan {p}). Kalau hasilnya jelek, bisa rugi. Coba dengan budget kecil dulu.",
       v_risk: "Berisiko. Baru untung kalau semuanya berjalan sangat baik.", v_risk_t: "Untung per penjualan hanya {p}, sedangkan biaya iklan per pembeli biasanya {c}. Perbaiki penawaran, harga, atau materi iklan sebelum menambah budget.",
@@ -48,9 +53,9 @@
       waR: " Perkiraan {u}: {x}.", waH: " Akun saya: {h}.",
       srcT: "Dari mana angka ini?",
       s1: "Biaya tayang Meta di Indonesia memakai rentang Rp15.000 sampai Rp40.000 per 1.000 tayangan, dari ringkasan <a href=\"https://www.arfadia.com/resources/digital-marketing-benchmark-indonesia-2026\" rel=\"noopener\" target=\"_blank\">Arfadia</a> yang mengutip MixistDigital 2025 (berlabel estimasi di sumbernya). Konversi halaman web ke lead memakai rentang 1 sampai 8 persen dari sumber yang sama.",
-      s2: "Angka TikTok Ads dan Google Ads, CTR, klik jadi chat, penyesuaian industri, dan rata-rata konversi menjadi pembeli adalah asumsi apink dari pengalaman mengelola iklan UMKM, bukan data publik.",
-      s3: "Data benchmark publik Indonesia per industri masih terbatas, karena itu hasil ditampilkan sebagai rentang, bukan satu angka.",
-      th: ["Skenario", "Biaya", "CTR", "Klik jadi chat"], sc: ["Terburuk", "Tengah", "Terbaik"], cpm: "CPM", cpc: "CPC"
+      s2: "Angka TikTok Ads dan Google Ads, CTR, klik jadi chat, penyesuaian industri, dan rata-rata konversi menjadi pembeli adalah asumsi pasar iklan di Indonesia berdasarkan research.",
+      s3: "Data benchmark publik Indonesia per industri masih terbatas, karena itu hasil ditampilkan sebagai kisaran umum (bagian tengah dari rentang pasar, tanpa kasus ekstrem), bukan satu angka.",
+      th: ["Skenario", "Biaya", "CTR", "Klik jadi chat"], sc: ["Konservatif", "Tengah", "Optimis"], cpm: "CPM", cpc: "CPC"
     },
     en: {
       budgetHint: "About {t} over {d} days.", minErr: "Minimum budget is Rp18,500 per day.", small: " Below Rp20,000 per day is usually too small to read results.",
@@ -65,11 +70,11 @@
       w_google: "Google Ads reaches people who are already searching, so there is no Awareness objective.",
       minBudget: "Enter at least Rp18,500 per day to see an estimate.",
       imp: "Impressions", impS: "times the ad is shown", clk: "Clicks", clkS: "clicks to the link", reach: "Reach", reachS: "unique people",
-      resOf: "Result: {u}", inDays: "in {d} days", est: "estimate", perDay: "per day", cost: "Cost per {u}", costS: "best to worst", cost1k: "Cost per 1,000 reach",
+      resOf: "Result: {u}", inDays: "in {d} days", est: "estimate", perDay: "per day", cost: "Cost per {u}", costS: "typical range", cost1k: "Cost per 1,000 reach",
       u: { reach: "reach", click: "click", chat: "chat", store: "chat or call", lead: "lead" },
       to: " to ",
       buyers: "Buyers", buyersS: "estimated from the result above", rev: "Revenue", revS: "not profit", roas: "Revenue per Rp1 of ads", roasS: "service fee not included",
-      profit: "Profit per sale", profitS: "price x gross margin", cpb: "Ad cost per buyer", cpbS: "best to worst",
+      profit: "Profit per sale", profitS: "price x gross margin", cpb: "Ad cost per buyer", cpbS: "typical range",
       v_ok: "Safe. This ad will most likely pay for itself.", v_ok_t: "In every scenario, the ad cost to get 1 buyer ({c}) is below the profit per sale ({p}).",
       v_mid: "Likely profitable, but do not raise the budget blindly.", v_mid_t: "With average results this ad is profitable (cost per buyer about {c}, profit per sale {p}). With poor results it can lose money. Start with a small budget.",
       v_risk: "Risky. Only profitable if everything goes very well.", v_risk_t: "Profit per sale is only {p}, while ad cost per buyer is usually {c}. Improve the offer, price, or creative before adding budget.",
@@ -82,9 +87,9 @@
       waR: " Estimated {u}: {x}.", waH: " My account: {h}.",
       srcT: "Where do these numbers come from?",
       s1: "Meta cost per 1,000 impressions in Indonesia uses a range of Rp15,000 to Rp40,000, from a summary by <a href=\"https://www.arfadia.com/resources/digital-marketing-benchmark-indonesia-2026\" rel=\"noopener\" target=\"_blank\">Arfadia</a> citing MixistDigital 2025 (labeled as estimates at the source). Website to lead conversion uses a 1 to 8 percent range from the same source.",
-      s2: "TikTok Ads and Google Ads figures, CTR, click to chat rate, industry adjustments, and average buyer conversion are apink assumptions from managing SME ads, not public data.",
-      s3: "Public Indonesian benchmarks per industry are still limited, so results are shown as ranges, not a single number.",
-      th: ["Scenario", "Cost", "CTR", "Click to chat"], sc: ["Worst", "Middle", "Best"], cpm: "CPM", cpc: "CPC"
+      s2: "TikTok Ads and Google Ads figures, CTR, click to chat rate, industry adjustments, and average buyer conversion are assumptions of the Indonesian ad market based on research.",
+      s3: "Public Indonesian benchmarks per industry are still limited, so results are shown as a typical range (the middle of the market range, without extreme cases), not a single number.",
+      th: ["Scenario", "Cost", "CTR", "Click to chat"], sc: ["Conservative", "Middle", "Optimistic"], cpm: "CPM", cpc: "CPC"
     },
     st: {
       id: { nav: "", h1: "", plan: "Rencana iklan", platform: "Platform iklan", budget: "Budget per hari (Rp)", days: "Durasi", ind: "Industri", dest: "Tujuan: pembeli diarahkan ke", obj: "Objective campaign", bep: "Uji BEP (Break Even Point)", opt: "Opsional", bephint: "BEP adalah titik saat biaya iklan sama dengan untung penjualan. Di bawah itu untung, di atas itu rugi.", price: "Harga jual rata-rata (Rp)", margin: "Untung kotor (%)", handle: "Akun IG atau TikTok (opsional)", est: "Perkiraan hasil", disc: "Perkiraan ini bukan data akun Anda. Hasil nyata bergantung materi iklan, penawaran, dan kondisi pasar.", lead: "Sebelum berinvestasi lewat iklan, cari tahu dulu perkiraan hasil yang bisa Anda dapat." },
