@@ -48,7 +48,11 @@
       lblBar: "Biaya iklan per pembeli", lgR: "Rentang biaya per pembeli", lgM: "Skenario tengah", lgB: "Untung per penjualan",
       bepWord: "Batas BEP",
       noBep: "Isi harga jual dan untung kotor untuk melihat apakah iklan ini balik modal.",
-      cta: "Diskusi lewat WhatsApp",
+      cta: "Cek posisi akun saya (audit mini)",
+      heroL: "Iklan ini balik modal di", heroU: "pembeli", heroS: "Kisaran umum menghasilkan {x} pembeli dari budget {b}.", heroN: "Dengan asumsi ini, balik modal butuh {n} pembeli, di atas kisaran umum ({x}).",
+      scH: ["Skenario", "Pembeli", "Omzet", "Sisa setelah iklan"],
+      wiT: "Coba ubah asumsinya", wiRep: "Kecepatan balas chat", wiRepO: ["Lambat", "Rata-rata", "Cepat"], wiCre: "Kekuatan materi iklan", wiCreO: ["Lemah", "Rata-rata", "Kuat"], wiNote: "Pengaruh keduanya adalah asumsi apink, bukan jaminan.",
+      hookT: "Di mana posisi akun Anda di kisaran ini?", hookP: "Ini kisaran rata-rata. Posisi akun Anda di bagian bawah atau atas ditentukan tiga hal: penawaran, materi iklan, dan kecepatan balas chat. Audit mini membantu melihatnya.",
       wa: "Halo apink, saya sudah coba kalkulator performa iklan. Platform: {pl}. Industri: {i}. Budget {b} per hari selama {d} hari. Tujuan: {de}. Objective: {o}.{r}{h} Mohon bantu audit akun saya.",
       waR: " Perkiraan {u}: {x}.", waH: " Akun saya: {h}.",
       srcT: "Dari mana angka ini?",
@@ -82,7 +86,11 @@
       lblBar: "Ad cost per buyer", lgR: "Cost per buyer range", lgM: "Middle scenario", lgB: "Profit per sale",
       bepWord: "BEP limit",
       noBep: "Enter price and gross margin to see whether this ad breaks even.",
-      cta: "Discuss on WhatsApp",
+      cta: "Check my account position (mini audit)",
+      heroL: "This ad breaks even at", heroU: "buyers", heroS: "The typical range gives {x} buyers from a {b} budget.", heroN: "With these assumptions, breaking even needs {n} buyers, above the typical range ({x}).",
+      scH: ["Scenario", "Buyers", "Revenue", "Left after ads"],
+      wiT: "Try changing the assumptions", wiRep: "Chat reply speed", wiRepO: ["Slow", "Average", "Fast"], wiCre: "Ad creative strength", wiCreO: ["Weak", "Average", "Strong"], wiNote: "The effect of both is an apink assumption, not a guarantee.",
+      hookT: "Where does your account sit in this range?", hookP: "This is an average range. Whether your account lands in the lower or upper part depends on three things: your offer, ad creative, and chat reply speed. A mini audit helps you see it.",
       wa: "Hi apink, I tried the ad performance calculator. Platform: {pl}. Industry: {i}. Budget {b} per day for {d} days. Goal: {de}. Objective: {o}.{r}{h} Please help audit my account.",
       waR: " Estimated {u}: {x}.", waH: " My account: {h}.",
       srcT: "Where do these numbers come from?",
@@ -96,8 +104,9 @@
       en: { plan: "Ad plan", platform: "Ad platform", budget: "Daily budget (Rp)", days: "Duration", ind: "Industry", dest: "Goal: send buyers to", obj: "Campaign objective", bep: "BEP test (Break Even Point)", opt: "Optional", bephint: "BEP is the point where ad cost equals sales profit. Below it you profit, above it you lose.", price: "Average selling price (Rp)", margin: "Gross margin (%)", handle: "IG or TikTok account (optional)", need: "Tell us a bit about your needs and challenges (optional)", est: "Estimated results", disc: "This is an estimate, not data from your account. Real results depend on creative, offer, and market conditions.", lead: "Before investing in ads, find out roughly what results you can expect." }
     }
   };
-  var H1 = { id: "Kalkulator <span class=\"grad\">Iklan</span>", en: "Ad <span class=\"grad\">Calculator</span>" };
+  var H1 = { id: "Kalkulator <span class=\"grad\">Performa Iklan</span>", en: "Ad Performance <span class=\"grad\">Calculator</span>" };
 
+  var WI = { rep: 1, cre: 1 }, animNext = true, lastBe = null;
   var root = document.documentElement;
   function lang() { return root.getAttribute("data-lang") === "en" ? "en" : "id"; }
   function T() { return S[lang()]; }
@@ -114,6 +123,7 @@
   function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
 
   function plat() { return document.querySelector("input[name=plat]:checked").value; }
+  function objv() { var c = document.querySelector("input[name=obj]:checked"); return c ? c.value : "leads"; }
   function dest() { var c = document.querySelector("input[name=dest]:checked"); return c ? c.value : "wa"; }
   function kind(o, d) {
     if (o === "awareness") return "reach";
@@ -125,14 +135,15 @@
   }
 
   function buildStatic() {
-    var t = T(), keep = { ind: $("ind").value, obj: $("obj").value, days: $("days").value }, dv = dest();
+    var t = T(), keep = { ind: $("ind").value, obj: objv(), days: $("days").value }, dv = dest();
     $("ind").innerHTML = Object.keys(t.ind).map(function (k) { return '<option value="' + k + '">' + esc(t.ind[k]) + "</option>"; }).join("");
     $("ind").value = keep.ind || "fnb";
     $("days").innerHTML = ["7", "14", "30"].map(function (n) { return '<option value="' + n + '">' + fmt(t.days, { n: n }) + "</option>"; }).join("");
     $("days").value = keep.days || "14";
     var g = plat() === "google";
-    $("obj").innerHTML = Object.keys(t.obj).map(function (k) { return '<option value="' + k + '"' + (g && k === "awareness" ? " disabled" : "") + ">" + esc(t.obj[k]) + "</option>"; }).join("");
-    var ov = keep.obj || "leads"; if (g && ov === "awareness") ov = "traffic"; $("obj").value = ov;
+    var ov = keep.obj || "leads"; if (g && ov === "awareness") ov = "traffic";
+    $("obj").innerHTML = Object.keys(t.obj).map(function (k) { return '<label><input type="radio" name="obj" value="' + k + '"' + (k === ov ? " checked" : "") + (g && k === "awareness" ? " disabled" : "") + "><span>" + esc(t.obj[k]) + "</span></label>"; }).join("");
+    [].forEach.call(document.querySelectorAll("input[name=obj]"), function (x) { x.addEventListener("change", function () { animNext = true; render(); }); });
     $("dest").innerHTML = Object.keys(t.dest).map(function (k) { return '<label><input type="radio" name="dest" value="' + k + '"' + (k === dv ? " checked" : "") + "><span>" + esc(t.dest[k]) + "</span></label>"; }).join("");
     [].forEach.call(document.querySelectorAll("input[name=dest]"), function (x) { x.addEventListener("change", render); });
     var st = S.st[lang()];
@@ -143,7 +154,7 @@
   }
 
   function calc() {
-    var daily = num($("budget").value), days = +$("days").value, ind = $("ind").value, d = dest(), o = $("obj").value, pf = plat();
+    var daily = num($("budget").value), days = +$("days").value, ind = $("ind").value, d = dest(), o = objv(), pf = plat();
     var k = kind(o, d), m = IND[ind] || 1, p = P[pf], sc = {};
     ["k", "t", "o"].forEach(function (s) {
       var budget = daily * days, imp, clk;
@@ -152,10 +163,11 @@
       var res = k === "reach" ? imp / FREQ[s] : k === "click" ? clk : k === "lead" ? clk * LEAD[s] : clk * p.chat[s] * (k === "store" ? .7 : 1);
       sc[s] = { imp: imp, clk: clk, res: res, cpr: res > 0 ? budget / res : 0 };
     });
+    if (k !== "reach" && WI.cre !== 1) ["k", "t", "o"].forEach(function (s) { var x = sc[s]; x.clk *= WI.cre; x.res *= WI.cre; x.cpr = x.res > 0 ? daily * days / x.res : 0; });
     /* Lantai tampilan: hasil bawah minimal 3 supaya budget kecil tetap punya estimasi */
     ['clk', 'res'].forEach(function (f) { sc.k[f + 'F'] = Math.max(sc.k[f], 3); sc.t[f + 'F'] = Math.max(sc.t[f], sc.k[f + 'F']); sc.o[f + 'F'] = Math.max(sc.o[f], sc.t[f + 'F']); });
     var conv = (k === "chat" || k === "store" || k === "lead") ? CLOSE[ind] : CLICKBUY[ind];
-    return { daily: daily, days: days, budget: daily * days, ind: ind, d: d, o: o, pf: pf, k: k, sc: sc, conv: conv };
+    return { daily: daily, days: days, budget: daily * days, ind: ind, d: d, o: o, pf: pf, k: k, sc: sc, conv: conv * (k === "reach" ? 1 : WI.rep) };
   }
 
   function render() {
@@ -190,16 +202,26 @@
       else if (cb.t <= prof) { cls = "v-mid"; vk = "v_mid"; }
       else if (cb.o <= prof) { cls = "v-risk"; vk = "v_risk"; }
       else { cls = "v-bad"; vk = "v_bad"; }
+      var be = Math.ceil(r.budget / prof), cv = r.conv;
+      var net = function (n) { return (n < 0 ? "-" : "") + rps(Math.abs(n)); };
+      var bx = rng(buy.k, buy.o, cnt);
+      h += '<div class="hero-be"><small>' + esc(t.bepWord) + "</small><b>" + t.heroL + ' <span class="cnt" data-n="' + be + '">' + be + "</span> " + t.heroU + "</b><em>" + (be > buy.o ? fmt(t.heroN, { n: be, x: bx }) : fmt(t.heroS, { x: bx, b: rp(r.budget) })) + "</em></div>";
       h += '<div class="verdict ' + cls + '"><b>' + t[vk] + "</b><p>" + fmt(t[vk + "_t"], vals) + "</p></div>";
       var max = Math.max(cb.k, prof) * 1.12, pos = function (v) { return Math.min(100, v / max * 100); };
       h += '<div class="bar" role="img" aria-label="' + esc(t.lblBar + ": " + vals.c + ". " + t.lgB + ": " + vals.p) + '"><div class="rng" style="left:' + pos(cb.o) + "%;width:" + Math.max(1.5, pos(cb.k) - pos(cb.o)) + '%"></div><div class="mid" style="left:' + pos(cb.t) + '%"></div><div class="be" style="left:' + pos(prof) + '%"><span>' + t.bepWord + "</span></div></div>";
       h += '<div class="legend"><span>' + t.lgR + "</span><span>" + t.lgM + "</span><span>" + t.lgB + " " + rps(prof) + "</span></div>";
-      h += '<div class="tiles" style="margin-top:14px">';
+      h += '<table class="scn"><thead><tr>' + t.scH.map(function (x) { return "<th>" + x + "</th>"; }).join("") + "</tr></thead><tbody>";
+      ["k", "t", "o"].forEach(function (s, i) {
+        var n = Math.max(sc[s].resF * cv, 1), nt = n * prof - r.budget;
+        h += "<tr><td>" + t.sc[i] + "</td><td>" + cnt(n) + "</td><td>" + rps(n * price) + '</td><td class="' + (nt < 0 ? "neg" : "pos") + '">' + net(nt) + "</td></tr>";
+      });
+      h += "</tbody></table>";
+      h += '<div class="tiles" style="margin-top:6px">';
       h += tile(t.profit, rps(prof), t.profitS);
       h += tile(t.cpb, rng(cb.o, cb.k, rps), t.cpbS);
-      h += tile(t.buyers, rng(buy.k, buy.o, cnt), t.buyersS);
-      h += tile(t.rev, rng(rev.k, rev.o, rps), t.revS, "wide");
       h += "</div>";
+      var seg = function (nm, labels, vals2, cur) { return '<div class="seg">' + labels.map(function (l, i) { return '<label><input type="radio" name="' + nm + '" value="' + vals2[i] + '"' + (vals2[i] === cur ? " checked" : "") + "><span>" + esc(l) + "</span></label>"; }).join("") + "</div>"; };
+      h += '<div class="wi"><b>' + t.wiT + '</b><div class="wr"><small>' + t.wiRep + "</small>" + seg("wirep", t.wiRepO, [.7, 1, 1.25], WI.rep) + '</div><div class="wr"><small>' + t.wiCre + "</small>" + seg("wicre", t.wiCreO, [.85, 1, 1.2], WI.cre) + '</div><p class="hint" style="margin:10px 0 0">' + t.wiNote + "</p></div>";
     } else if (uk !== "reach") {
       h += '<p class="empty" style="margin-bottom:16px">' + t.noBep + "</p>";
     }
@@ -207,8 +229,8 @@
     var hd = $("handle").value.trim().slice(0, 60);
     var plN = { meta: "Meta Ads", tiktok: "TikTok Ads", google: "Google Ads" }[r.pf];
     var L = lang() === "en"
-      ? { hi: "Hi apink, I tried the ad calculator. Here are my inputs:", pl: "Platform", i: "Industry", b: "Daily budget", d: "Duration", tb: "Total budget", de: "Goal", o: "Objective", pr: "Average price", mg: "Gross margin", rs: "Estimated results", by: "Estimated buyers", cp: "Ad cost per buyer", ac: "My account", nd: "Needs and challenges", end: "Please help audit my account.", dd: " days" }
-      : { hi: "Halo apink, saya sudah coba kalkulator iklan. Ini data yang saya isi:", pl: "Platform", i: "Industri", b: "Budget per hari", d: "Durasi", tb: "Total budget", de: "Tujuan", o: "Objective", pr: "Harga jual rata-rata", mg: "Untung kotor", rs: "Perkiraan hasil", by: "Perkiraan pembeli", cp: "Biaya iklan per pembeli", ac: "Akun saya", nd: "Kebutuhan dan kendala", end: "Mohon bantu audit akun saya.", dd: " hari" };
+      ? { hi: "Hi apink, I tried the ad performance calculator. Here are my inputs:", pl: "Platform", i: "Industry", b: "Daily budget", d: "Duration", tb: "Total budget", de: "Goal", o: "Objective", pr: "Average price", mg: "Gross margin", rs: "Estimated results", by: "Estimated buyers", cp: "Ad cost per buyer", ac: "My account", nd: "Needs and challenges", end: "Please help with a mini audit of my account.", dd: " days" }
+      : { hi: "Halo apink, saya sudah coba kalkulator performa iklan. Ini data yang saya isi:", pl: "Platform", i: "Industri", b: "Budget per hari", d: "Durasi", tb: "Total budget", de: "Tujuan", o: "Objective", pr: "Harga jual rata-rata", mg: "Untung kotor", rs: "Perkiraan hasil", by: "Perkiraan pembeli", cp: "Biaya iklan per pembeli", ac: "Akun saya", nd: "Kebutuhan dan kendala", end: "Mohon bantu audit mini akun saya.", dd: " hari" };
     var ln = [L.hi, "", L.pl + ": " + plN, L.i + ": " + t.ind[r.ind], L.b + ": " + rp(r.daily), L.d + ": " + r.days + L.dd, L.tb + ": " + rp(r.budget), L.de + ": " + t.dest[r.d], L.o + ": " + t.obj[r.o]];
     var pv = num($("price").value), mv = parseFloat($("margin").value) || 0;
     if (pv > 0 && mv > 0) { ln.push(L.pr + ": " + rp(pv)); ln.push(L.mg + ": " + mv + "%"); }
@@ -225,6 +247,7 @@
     if (nd) ln.push(L.nd + ": " + nd);
     ln.push("", L.end);
     var msg = ln.join("\n");
+    if (uk !== "reach") h += '<div class="hook"><b>' + t.hookT + "</b><p>" + t.hookP + "</p></div>";
     h += '<a class="btn btn-primary btn-block" target="_blank" rel="noopener noreferrer" href="https://wa.me/' + WA + "?text=" + encodeURIComponent(msg) + '">' + t.cta + "</a>";
 
     var rows = ["k", "t", "o"].map(function (s, i) {
@@ -232,7 +255,15 @@
       return "<tr><td>" + t.sc[i] + "</td><td>" + (P[r.pf].cost === "cpm" ? t.cpm : t.cpc) + " " + rp(c) + "</td><td>" + (P[r.pf].ctr[s] * 100).toFixed(1).replace(".", lang() === "en" ? "." : ",") + "%</td><td>" + Math.round(P[r.pf].chat[s] * 100) + "%</td></tr>";
     }).join("");
     h += '<details class="src"><summary>' + t.srcT + "</summary><ul><li>" + t.s1 + "</li><li>" + t.s2 + "</li><li>" + t.s3 + "</li></ul><table><thead><tr>" + t.th.map(function (x) { return "<th>" + x + "</th>"; }).join("") + "</tr></thead><tbody>" + rows + "</tbody></table></details>";
+    var an = animNext; animNext = false;
+    res.className = an ? "an" : "";
     res.innerHTML = h;
+    var cn = res.querySelector(".cnt");
+    if (cn && an && !(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches)) {
+      var to = +cn.getAttribute("data-n"), t0 = null;
+      var st = function (ts) { if (t0 === null) t0 = ts; var p = Math.min(1, (ts - t0) / 700); cn.textContent = Math.round(to * (1 - Math.pow(1 - p, 3))); if (p < 1) requestAnimationFrame(st); };
+      cn.textContent = "0"; requestAnimationFrame(st);
+    }
   }
   function dayN(n) { return n < 10 ? (Math.round(n * 10) / 10).toLocaleString(loc()) : Math.round(n).toLocaleString(loc()); }
   function tile(a, b, c, x) { return '<div class="tile-s' + (x ? " " + x : "") + '"><small>' + esc(a) + "</small><b>" + b + "</b><em>" + esc(c) + "</em></div>"; }
@@ -241,8 +272,17 @@
   function onPlat() { buildStatic(); render(); }
   [].forEach.call(document.querySelectorAll("input[name=plat]"), function (x) { x.addEventListener("change", onPlat); });
   ["budget", "price"].forEach(function (i) { $(i).addEventListener("input", function () { money($(i)); render(); }); });
-  ["days", "ind", "obj", "margin", "handle", "need"].forEach(function (i) { $(i).addEventListener("input", render); });
+  ["days", "ind", "margin", "handle", "need"].forEach(function (i) { $(i).addEventListener("input", render); });
+  $("res").addEventListener("change", function (e) {
+    var n = e.target.name; if (n !== "wirep" && n !== "wicre") return;
+    WI[n === "wirep" ? "rep" : "cre"] = parseFloat(e.target.value); render();
+  });
+  var bs = $("bslide");
+  function slideFill() { var v = Math.min(+bs.max, Math.max(+bs.min, num($("budget").value) || +bs.min)); bs.value = v; bs.style.setProperty("--p", ((v - bs.min) / (bs.max - bs.min) * 100) + "%"); }
+  bs.addEventListener("input", function () { $("budget").value = (+bs.value).toLocaleString("id-ID"); slideFill(); render(); });
+  $("budget").addEventListener("input", slideFill);
+  [].forEach.call(document.querySelectorAll("input[name=plat],input[name=dest]"), function (x) { x.addEventListener("change", function () { animNext = true; }); });
   $("f").addEventListener("submit", function (e) { e.preventDefault(); });
   new MutationObserver(function () { buildStatic(); render(); }).observe(root, { attributes: true, attributeFilter: ["data-lang"] });
-  buildStatic(); render();
+  slideFill(); buildStatic(); render();
 })();
