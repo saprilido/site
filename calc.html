@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Kalkulator Iklan - apink | Strategic Brand & AI Creative Director</title>
+<title>Kalkulator Performa Iklan - apink | Strategic Brand & AI Creative Director</title>
 <meta name="description" content="Kalkulator performa iklan Meta Ads, TikTok Ads, dan Google Ads. Perkirakan hasil dan cek titik impas (BEP) sebelum Anda berinvestasi lewat iklan.">
 <link rel="canonical" href="https://apink.web.id/calc">
 <meta name="theme-color" content="#F6F3EF" media="(prefers-color-scheme: light)">
@@ -11,7 +11,7 @@
 <meta property="og:type" content="website">
 <meta property="og:locale" content="id_ID">
 <meta property="og:site_name" content="apink">
-<meta property="og:title" content="Kalkulator Iklan - apink">
+<meta property="og:title" content="Kalkulator Performa Iklan - apink">
 <meta property="og:description" content="Perkirakan hasil iklan dan cek titik impas (BEP) sebelum Anda berinvestasi lewat iklan.">
 <meta property="og:image" content="https://ik.imagekit.io/aify/portfolio/Saprilido_Jaya_Apink.jpg">
 <meta property="og:url" content="https://apink.web.id/calc">
@@ -106,6 +106,48 @@ hr.sep{border:0;border-top:1px solid var(--line);margin:8px 0 22px}
 .src th,.src td{text-align:left;padding:7px 6px;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
 .src th{font-size:.72rem;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
 .disc{margin-top:22px;color:var(--muted);font-size:.9rem}
+
+.slide{-webkit-appearance:none;appearance:none;width:100%;height:28px;background:transparent;margin:-4px 0 10px;display:block;padding:0;cursor:pointer;--p:8%}
+.slide::-webkit-slider-runnable-track{height:8px;border-radius:999px;background:linear-gradient(90deg,#D91F6A,#6D4AFF) 0/var(--p) 100% no-repeat,var(--glass-strong);border:1px solid var(--glass-line)}
+.slide::-moz-range-track{height:8px;border-radius:999px;background:var(--glass-strong);border:1px solid var(--glass-line)}
+.slide::-moz-range-progress{height:8px;border-radius:999px;background:linear-gradient(90deg,#D91F6A,#6D4AFF)}
+.slide::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;margin-top:-10px;border-radius:50%;background:#fff;border:3px solid #D91F6A;box-shadow:0 4px 12px rgba(217,31,106,.4)}
+.slide::-moz-range-thumb{width:20px;height:20px;border-radius:50%;background:#fff;border:3px solid #D91F6A;box-shadow:0 4px 12px rgba(217,31,106,.4)}
+.slide:focus-visible{outline:3px solid var(--violet);outline-offset:4px;border-radius:12px}
+.seg input:disabled+span{opacity:.4;cursor:not-allowed}
+.seg input:disabled{cursor:not-allowed}
+.hero-be{border-radius:22px;padding:18px 20px;margin:4px 0 14px;background:var(--glass);border:1px solid var(--glass-line)}
+.hero-be small{display:block;font-size:.75rem;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
+.hero-be b{display:block;font-family:var(--font-display);font-size:clamp(1.7rem,4.4vw,2.4rem);letter-spacing:-.03em;line-height:1.15;margin-top:4px}
+.hero-be b .cnt{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent;font-variant-numeric:tabular-nums}
+.hero-be em{display:block;font-style:normal;color:var(--muted);font-size:.92rem;margin-top:6px;line-height:1.45}
+.scn{width:100%;border-collapse:collapse;font-size:.85rem;margin:6px 0 16px}
+.scn th,.scn td{text-align:left;padding:9px 6px;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums;vertical-align:top}
+.scn th{font-size:.7rem;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+.scn td:first-child{font-weight:700}
+.scn .neg{color:#C0392B}.scn .pos{color:#188a52}
+@media (prefers-color-scheme:dark){.scn .neg{color:#FF8A7A}.scn .pos{color:#5BE39A}}
+.wi{border-radius:22px;padding:14px 16px;margin:0 0 16px;background:var(--glass);border:1px solid var(--glass-line)}
+.wi>b{display:block;font-family:var(--font-display);font-size:1.05rem;letter-spacing:-.02em;margin-bottom:10px}
+.wi .wr{margin-bottom:10px}.wi .wr:last-child{margin-bottom:0}
+.wi .wr>small{display:block;font-size:.75rem;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);margin-bottom:6px}
+.wi .seg span{min-height:38px;padding:0 14px;font-size:.88rem}
+.hook{border-radius:22px;padding:16px 18px;margin:0 0 14px;border:1px dashed var(--pink-text)}
+.hook b{display:block;font-family:var(--font-display);font-size:1.1rem;letter-spacing:-.02em}
+.hook p{margin:6px 0 0;color:var(--muted);font-size:.94rem;line-height:1.5}
+.an .bar .rng{transform-origin:left center;animation:bgrow .9s var(--ease) both}
+.an .bar .mid{animation:bpop .5s var(--ease) .8s both}
+.an .bar .be{transform-origin:center bottom;animation:bdraw .6s var(--ease) .5s both}
+.an .bar .be span{animation:bfade .5s ease 1s both}
+.an .bar .be::after{content:"";position:absolute;left:-7px;top:50%;width:12px;height:12px;margin-top:-6px;border-radius:50%;border:2px solid var(--pink-text);animation:bping 1.4s ease-out 1.1s 2 both;opacity:0}
+@keyframes bgrow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes bpop{from{transform:scaleY(0);opacity:0}to{transform:scaleY(1);opacity:1}}
+@keyframes bdraw{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+@keyframes bfade{from{opacity:0}to{opacity:1}}
+@keyframes bping{0%{opacity:.9;transform:scale(.6)}100%{opacity:0;transform:scale(3)}}
+.an .hero-be,.an .verdict{animation:rise .5s var(--ease) both}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.an *{animation:none!important}}
 </style>
 </head>
 <body>
@@ -120,7 +162,7 @@ hr.sep{border:0;border-top:1px solid var(--line);margin:8px 0 22px}
 </header>
 <main id="main">
 <section class="page-hero container">
-<h1 data-i="h1">Kalkulator <span class="grad">Iklan</span></h1>
+<h1 data-i="h1">Kalkulator <span class="grad">Performa Iklan</span></h1>
 <p class="lead" data-i="lead">Sebelum berinvestasi lewat iklan, cari tahu dulu perkiraan hasil yang bisa Anda dapat.</p>
 </section>
 <section class="section"><div class="container calc">
@@ -136,11 +178,13 @@ hr.sep{border:0;border-top:1px solid var(--line);margin:8px 0 22px}
 <div class="fld"><label for="budget" data-i="budget">Budget per hari (Rp)</label><input id="budget" type="text" inputmode="numeric" value="50.000"></div>
 <div class="fld"><label for="days" data-i="days">Durasi</label><select id="days"><option value="7">7</option><option value="14" selected>14</option><option value="30">30</option></select></div>
 </div>
+<input id="bslide" class="slide" type="range" min="18500" max="500000" step="500" value="50000" aria-label="Geser budget per hari">
 <p class="hint" id="bhint" style="margin:-8px 0 16px"></p>
 <div class="fld"><label for="ind" data-i="ind">Industri</label><select id="ind"></select></div>
 <fieldset class="fld"><legend data-i="dest">Tujuan: pembeli diarahkan ke</legend>
 <div class="seg" id="dest"></div></fieldset>
-<div class="fld"><label for="obj" data-i="obj">Objective campaign</label><select id="obj"></select></div>
+<fieldset class="fld"><legend data-i="obj">Objective campaign</legend>
+<div class="seg" id="obj"></div></fieldset>
 <p class="note" id="warn" role="status"></p>
 <hr class="sep">
 <h2 data-i="bep">Uji BEP (Break Even Point) <span class="opt">Opsional</span></h2>
