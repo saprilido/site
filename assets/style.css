@@ -521,3 +521,53 @@ html[data-lang="en"]:not(.i18n-ready) body{opacity:0;animation:show 0s 1.2s forw
 .chips.more-r{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 34px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 34px),transparent)}
 .chips.more-l{-webkit-mask-image:linear-gradient(270deg,#000 calc(100% - 34px),transparent);mask-image:linear-gradient(270deg,#000 calc(100% - 34px),transparent)}
 .chips.more-l.more-r{-webkit-mask-image:linear-gradient(90deg,transparent,#000 34px,#000 calc(100% - 34px),transparent);mask-image:linear-gradient(90deg,transparent,#000 34px,#000 calc(100% - 34px),transparent)}
+
+/* Animasi melayang tipis (breathing/floating) */
+@keyframes floatBreath {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-5px);
+  }
+}
+
+/* Ganti .client-pill dengan class button/badge di section "Pernah berkarya bersama" */
+.client-pill {
+  display: inline-flex; /* pastikan bukan display: inline biasa agar transform jalan */
+  animation: floatBreath 4.2s ease-in-out infinite;
+  will-change: transform;
+}
+
+/* Variasi durasi & delay biar geraknya organik, nggak barengan */
+.client-pill:nth-child(2n) {
+  animation-duration: 4.8s;
+  animation-delay: -1.2s;
+}
+
+.client-pill:nth-child(3n) {
+  animation-duration: 5.4s;
+  animation-delay: -2.5s;
+}
+
+.client-pill:nth-child(4n) {
+  animation-duration: 3.9s;
+  animation-delay: -0.7s;
+}
+
+.client-pill:nth-child(5n) {
+  animation-duration: 4.5s;
+  animation-delay: -3.1s;
+}
+
+/* Berhenti halus saat disentuh kursor */
+.client-pill:hover {
+  animation-play-state: paused;
+}
+
+/* Hormati pengaturan perangkat yang mematikan animasi */
+@media (prefers-reduced-motion: reduce) {
+  .client-pill {
+    animation: none;
+  }
+}
