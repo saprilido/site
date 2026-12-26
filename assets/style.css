@@ -306,8 +306,36 @@ html[data-lang="en"] .lang::before{transform:translateX(100%)}
 /* Brands */
 .brands{text-align:center}
 .brands .container > p{color:var(--muted);font-weight:600;margin-bottom:28px}
-.chip-row{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
-.chip-row li{display:inline-flex;align-items:center;min-height:44px;padding:0 22px;border-radius:999px;font-family:var(--font-display);font-weight:700;letter-spacing:-.02em}
+.chip-row{display:flex;flex-wrap:wrap;justify-content:center;gap:12px}
+.chip-row li{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 22px;border-radius:999px;font-family:var(--font-display);font-weight:700;letter-spacing:-.02em}
+.brands .chip-row li.glass{
+  height:56px;min-height:56px;padding:10px 22px;justify-content:center;
+  background:rgba(255,255,255,.88);-webkit-backdrop-filter:none;backdrop-filter:none;
+}
+.brands .chip-row li.brand-logo img{
+  height:26px;width:auto;max-width:132px;object-fit:contain;display:block;pointer-events:none;
+}
+.brands .chip-row li.brand-logo.is-sq img{height:36px;max-width:100px}
+.brands .chip-row li.brand-more{font-size:.95rem;color:var(--ink)}
+@media (prefers-color-scheme:dark){
+  .brands .chip-row li.brand-logo{
+    background:rgba(255,255,255,.94);border-color:rgba(255,255,255,.45);
+    box-shadow:0 8px 24px -10px rgba(0,0,0,.55);
+  }
+  .brands .chip-row li.brand-more{background:rgba(26,20,38,.86);color:var(--ink)}
+}
+html[data-theme="dark"] .brands .chip-row li.brand-logo{
+  background:rgba(255,255,255,.94);border-color:rgba(255,255,255,.45);
+  box-shadow:0 8px 24px -10px rgba(0,0,0,.55);
+}
+html[data-theme="dark"] .brands .chip-row li.brand-more{background:rgba(26,20,38,.86);color:var(--ink)}
+@media (max-width:640px){
+  .brands .chip-row{gap:10px}
+  .brands .chip-row li.glass{height:48px;min-height:48px;padding:8px 16px}
+  .brands .chip-row li.brand-logo img{height:22px;max-width:110px}
+  .brands .chip-row li.brand-logo.is-sq img{height:30px;max-width:84px}
+  .brands .chip-row li.brand-more{font-size:.88rem}
+}
 
 /* CTA */
 .cta{
