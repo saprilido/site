@@ -384,8 +384,10 @@ html[data-theme="dark"] .ig-card{border-color:rgba(255,255,255,.14);box-shadow:0
 
 /* Brands */
 .brands{text-align:center}
+.brands.brands-left{text-align:left}
 .brands .container > p{color:var(--muted);font-weight:600;margin-bottom:28px}
 .chip-row{display:flex;flex-wrap:wrap;justify-content:center;gap:12px}
+.brands.brands-left .chip-row{justify-content:flex-start}
 .chip-row li{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 22px;border-radius:999px;font-family:var(--font-display);font-weight:700;letter-spacing:-.02em}
 .brands .chip-row li.glass{
   height:56px;min-height:56px;padding:10px 22px;justify-content:center;
